@@ -185,16 +185,16 @@ async function copyId() {
 			<div class="grid gap-4 sm:grid-cols-3">
 				{#each [0, 1, 2] as item (item)}
 					<div
-						class="h-36 animate-pulse rounded-xl border border-white/5 bg-white/[0.03]"
+						class="h-36 animate-pulse rounded-xl border border-white/5 bg-white/3"
 					></div>
 				{/each}
 			</div>
 			<div class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
 				<div
-					class="h-64 animate-pulse rounded-xl border border-white/5 bg-white/[0.03]"
+					class="h-64 animate-pulse rounded-xl border border-white/5 bg-white/3"
 				></div>
 				<div
-					class="h-64 animate-pulse rounded-xl border border-white/5 bg-white/[0.03]"
+					class="h-64 animate-pulse rounded-xl border border-white/5 bg-white/3"
 				></div>
 			</div>
 		{:else if !app}
@@ -250,7 +250,7 @@ async function copyId() {
 							</p>
 						</div>
 						<span
-							class="rounded-full border border-white/5 bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-muted-foreground"
+							class="rounded-full border border-white/5 bg-white/3 px-2.5 py-1 text-[10px] font-medium text-muted-foreground"
 						>
 							{completedSteps}/{checklist.length}
 						</span>
@@ -265,7 +265,7 @@ async function copyId() {
 								<span
 									class="flex size-6 shrink-0 items-center justify-center rounded-full border {item.done
 										? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-										: 'border-white/10 bg-white/[0.03] text-muted-foreground'}"
+										: 'border-white/10 bg-white/3 text-muted-foreground'}"
 								>
 									{#if item.done}
 										<Check class="size-3.5" />
@@ -365,7 +365,7 @@ async function copyId() {
 					</dl>
 
 					<div
-						class="mt-5 flex items-start gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground"
+						class="mt-5 flex items-start gap-2 rounded-lg border border-white/5 bg-white/2 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground"
 					>
 						<ShieldCheck class="mt-0.5 size-3.5 shrink-0 text-emerald-400" />
 						<span>

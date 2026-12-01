@@ -174,7 +174,7 @@ async function toggleEvent(event: SupportedEvent) {
 			class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
 		>
 			<div
-				class="flex w-fit flex-wrap items-center gap-1 rounded-lg border border-white/5 bg-white/[0.02] p-1"
+				class="flex w-fit flex-wrap items-center gap-1 rounded-lg border border-white/5 bg-white/2 p-1"
 			>
 				{#each filters as option (option.id)}
 					<button
@@ -209,7 +209,7 @@ async function toggleEvent(event: SupportedEvent) {
 			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 				{#each [0, 1, 2, 3, 4, 5] as item (item)}
 					<div
-						class="h-48 animate-pulse rounded-xl border border-white/5 bg-white/[0.03]"
+						class="h-48 animate-pulse rounded-xl border border-white/5 bg-white/3"
 					></div>
 				{/each}
 			</div>
@@ -256,7 +256,7 @@ async function toggleEvent(event: SupportedEvent) {
 							{@const active = activeSet.has(event.name)}
 							<article
 								class="group flex flex-col gap-4 rounded-xl border p-5 transition-colors {active
-									? 'border-blue-500/30 bg-blue-500/[0.045]'
+									? 'border-blue-500/30 bg-blue-500/4.5'
 									: 'border-white/5 bg-card/60 hover:border-white/10'}"
 							>
 								<div class="flex items-start justify-between gap-3">
@@ -264,7 +264,7 @@ async function toggleEvent(event: SupportedEvent) {
 										<div
 											class="flex size-10 shrink-0 items-center justify-center rounded-lg border {active
 												? 'border-blue-500/25 bg-blue-500/10 text-blue-400'
-												: 'border-white/5 bg-white/[0.03] text-muted-foreground'}"
+												: 'border-white/5 bg-white/3 text-muted-foreground'}"
 										>
 											<section.icon class="size-4" />
 										</div>
@@ -290,7 +290,7 @@ async function toggleEvent(event: SupportedEvent) {
 										onclick={() => void toggleEvent(event)}
 										class="relative mt-0.5 h-6 w-10 shrink-0 rounded-full border transition-colors disabled:cursor-wait disabled:opacity-60 {active
 											? 'border-blue-500/40 bg-blue-500/80'
-											: 'border-white/10 bg-white/[0.06]'}"
+											: 'border-white/10 bg-white/6'}"
 									>
 										<span
 											class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform {active
@@ -303,13 +303,13 @@ async function toggleEvent(event: SupportedEvent) {
 								<div class="flex flex-wrap gap-1.5">
 									{#each event.intentsRequired ?? [] as intent (intent)}
 										<span
-											class="rounded border border-white/5 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+											class="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
 										>
 											{intent}
 										</span>
 									{:else}
 										<span
-											class="rounded border border-white/5 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+											class="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
 										>
 											No intents required
 										</span>
@@ -318,7 +318,7 @@ async function toggleEvent(event: SupportedEvent) {
 
 								{#if event.warn}
 									<div
-										class="flex items-start gap-1.5 rounded-lg border border-amber-500/10 bg-amber-500/[0.06] px-2.5 py-2 text-[11px] leading-relaxed text-amber-200/70"
+										class="flex items-start gap-1.5 rounded-lg border border-amber-500/10 bg-amber-500/6 px-2.5 py-2 text-[11px] leading-relaxed text-amber-200/70"
 									>
 										<AlertTriangle class="mt-0.5 size-3 shrink-0" />
 										<span>{event.warn}</span>
@@ -370,7 +370,7 @@ async function toggleEvent(event: SupportedEvent) {
 		{/if}
 
 		<div
-			class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+			class="rounded-xl border border-white/5 bg-white/2 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
 		>
 			<span class="font-medium text-foreground">How events work.</span>
 			Enabled events are saved to this application. Handler graphs live in the
