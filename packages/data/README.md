@@ -29,6 +29,7 @@ export interface ApplicationSchema {
     }>,
     events: string[]; // names of enabled Discord events
     eventData: Map<string, Compressed>; // serialized graph per event handler
+    readme?: string; // custom README.md; empty/undefined uses the default
     environment: {
         variables: Map<string, string>;
     },
@@ -45,7 +46,7 @@ export interface ApplicationSchema {
 Applications can be managed via the `appManager` property of the return type of `createSingleton`. This instance has the following methods.
 
 ```ts
-export type ApplicationCreationOptions = Omit<ApplicationSchema, "commands" | "events" | "eventData" | "environment" | "data" | "lastModified">;
+export type ApplicationCreationOptions = Omit<ApplicationSchema, "commands" | "events" | "eventData" | "readme" | "environment" | "data" | "lastModified">;
 
 class ApplicationManager {
     create(option: ApplicationCreationOptions): Promise<Application>;
@@ -67,6 +68,18 @@ await app.updateMainGraph(serializedGraph); // also bumps lastModified
 
 Writes are serialized with the `MAIN_DATA` lock. Legacy rows that stored a raw serialized graph in
 `data` are returned as-is.
+
+# README
+
+The README editor stores custom Markdown in `ApplicationSchema.readme`. Read and write it with:
+
+```ts
+await app.getReadme(); // string | undefined
+await app.updateReadme(markdown); // pass "" to clear and use the default
+```
+
+An empty or missing value means the exported bot uses DisFlow's default README template. Writes are
+serialized with the `README` lock and bump `lastModified`.
 
 # Command options
 

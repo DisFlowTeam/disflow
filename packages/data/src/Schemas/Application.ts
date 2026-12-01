@@ -116,6 +116,11 @@ export interface ApplicationSchema {
 	 * Serialized litegraph data for each event handler, keyed by event name.
 	 */
 	eventData: Map<string, Compressed>;
+	/**
+	 * Custom README.md content for the exported bot. An empty or missing value
+	 * means the default DisFlow README is used.
+	 */
+	readme?: string;
 	environment: {
 		variables: Map<string, string>; // must be an encrypted string
 	};
@@ -125,7 +130,13 @@ export interface ApplicationSchema {
 
 export type ApplicationCreationOptions = Omit<
 	ApplicationSchema,
-	"commands" | "events" | "eventData" | "environment" | "data" | "lastModified"
+	| "commands"
+	| "events"
+	| "eventData"
+	| "readme"
+	| "environment"
+	| "data"
+	| "lastModified"
 >;
 
 const LOCKS = {
@@ -133,6 +144,7 @@ const LOCKS = {
 	ENV: "ENV_VAR",
 	EVENT_DATA: "EVENT_DATA",
 	MAIN_DATA: "MAIN_DATA",
+	README: "README",
 } as const;
 
 export type LOCKS = (typeof LOCKS)[keyof typeof LOCKS];
@@ -285,6 +297,34 @@ export class Application {
 				lastModified,
 			});
 			this.schema.data = compressed;
+			this.schema.lastModified = lastModified;
+		});
+	}
+
+	// README
+	/**
+	 * Returns the custom README content, or `undefined` when the application
+	 * should use the default template.
+	 */
+	async getReadme() {
+		const appData = await this.#grabAppDataOrThrow();
+		const readme = appData.readme;
+
+		return readme && readme.trim().length > 0 ? readme : undefined;
+	}
+
+	async updateReadme(readme: string) {
+		await navigator.locks.request(LOCKS.README, async () => {
+			await this.#grabAppDataOrThrow();
+
+			const value = readme.trim().length > 0 ? readme : "";
+			const lastModified = new Date();
+
+			await this.db.applications.update(this.id, {
+				readme: value,
+				lastModified,
+			});
+			this.schema.readme = value;
 			this.schema.lastModified = lastModified;
 		});
 	}
