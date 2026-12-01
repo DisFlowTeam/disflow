@@ -3231,6 +3231,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/marked@npm:^5.0.1":
+  version: 5.0.2
+  resolution: "@types/marked@npm:5.0.2"
+  checksum: 10c0/357cc530fc94cf876fb6626ab1763c336850d9c884981766a3dc62516abb6f821205a120e5b8209e3333bfa4aba35da6c4acedd2c9a4ddb47951fba70e479fe3
+  languageName: node
+  linkType: hard
+
 "@types/mdast@npm:^4.0.0, @types/mdast@npm:^4.0.4":
   version: 4.0.4
   resolution: "@types/mdast@npm:4.0.4"
@@ -6459,6 +6466,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"marked@npm:^5.1.2":
+  version: 5.1.2
+  resolution: "marked@npm:5.1.2"
+  bin:
+    marked: bin/marked.js
+  checksum: 10c0/46db65d331ee59be7c78c28ae9c3167a49e5bf4c441140aa3e7be3397ad574cd67937d8361c8a2e301015c4f0727be117cde697e45b9f093578328bb8e3254c1
+  languageName: node
+  linkType: hard
+
 "mdast-util-directive@npm:^3.0.0, mdast-util-directive@npm:^3.1.0":
   version: 3.2.1
   resolution: "mdast-util-directive@npm:3.2.1"
@@ -8644,6 +8660,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"svelte-markdown@npm:^0.4.1":
+  version: 0.4.1
+  resolution: "svelte-markdown@npm:0.4.1"
+  dependencies:
+    "@types/marked": "npm:^5.0.1"
+    marked: "npm:^5.1.2"
+  peerDependencies:
+    svelte: ^4.0.0
+  checksum: 10c0/d13259e258c552f6a58c9498d74efef6cfc21ed06abecaf4e1a6cc53a52c9c2b145fc14ffc0c2b15ced2a817e8f63f2eb56a85db0e197f4b61a2c9af3bf3ba54
+  languageName: node
+  linkType: hard
+
 "svelte-toolbelt@npm:^0.10.6":
   version: 0.10.6
   resolution: "svelte-toolbelt@npm:0.10.6"
@@ -9969,6 +9997,7 @@ __metadata:
     shadcn-svelte: "npm:^1.2.7"
     svelte: "npm:^5.53.5"
     svelte-check: "npm:^4.3.4"
+    svelte-markdown: "npm:^0.4.1"
     tailwind-merge: "npm:^3.6.0"
     tailwind-variants: "npm:^3.2.2"
     tailwindcss: "npm:^4.1.18"

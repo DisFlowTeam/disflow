@@ -5,6 +5,7 @@ import ChevronUp from "@lucide/svelte/icons/chevron-up";
 import Command from "@lucide/svelte/icons/command";
 import Container from "@lucide/svelte/icons/container";
 import FileTerminal from "@lucide/svelte/icons/file-terminal";
+import FileText from "@lucide/svelte/icons/file-text";
 import House from "@lucide/svelte/icons/house";
 import { redirect } from "@sveltejs/kit";
 import { onMount } from "svelte";
@@ -50,6 +51,11 @@ const sidebarItemsLogic = [
 		name: "Events",
 		icon: FileTerminal,
 		href: resolve("/[id]/editor/bot/events", { id }),
+	},
+	{
+		name: "README",
+		icon: FileText,
+		href: resolve("/[id]/editor/bot/readme", { id }),
 	},
 ];
 </script>

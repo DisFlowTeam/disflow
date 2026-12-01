@@ -9,6 +9,7 @@ import { LGraph, LiteGraph } from "litegraph.js";
 import * as Nodes from "$lib/Components/Editor/Nodes";
 import { OnCommand } from "$lib/Components/Editor/Nodes/Events";
 import { LEGACY_NODE_TYPES } from "$lib/Components/Editor/Nodes/legacy";
+import { resolveReadme } from "$lib/Constants/Readme";
 import {
 	SUPPORTED_EVENTS,
 	type SupportedEvent,
@@ -286,32 +287,6 @@ function buildPackageJson(dependencies: Record<string, string>) {
 	)}\n`;
 }
 
-const README = `# DisFlow Discord Bot
-
-Generated with DisFlow.
-
-## Setup
-
-1. Install dependencies:
-
-   \`\`\`bash
-   npm install
-   \`\`\`
-
-2. Copy \`.env.example\` to \`.env\` and add your Discord bot token. On older Node
-   versions, export \`DISCORD_TOKEN\` in your shell instead.
-
-3. Start the bot:
-
-   \`\`\`bash
-   npm start
-   \`\`\`
-
-Event handlers in \`events/\` and slash commands in \`commands/\` are registered
-automatically by \`index.js\`. Startup logic from the main file also runs from
-\`index.js\` before the bot logs in.
-`;
-
 export async function generateBotProject(
 	app: Application,
 ): Promise<GeneratedBotProject> {
@@ -516,7 +491,8 @@ export async function generateBotProject(
 		mainCode,
 	);
 	files["package.json"] = buildPackageJson(dependencies);
-	files["README.md"] = README;
+	const readme = resolveReadme(await app.getReadme());
+	files["README.md"] = readme.endsWith("\n") ? readme : `${readme}\n`;
 	files[".env.example"] = "DISCORD_TOKEN=\n";
 
 	return { files, eventCount, commandCount };

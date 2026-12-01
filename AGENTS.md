@@ -255,6 +255,7 @@ project:
 - the main file graph runs once at startup inside `index.js`, before login;
 - each enabled event with a saved graph becomes `events/<camelCaseEvent>.js`;
 - each slash command with a saved graph becomes `commands/<command-name>.js`;
+- `README.md` uses the application's custom README, falling back to the default template;
 - `index.js` creates the Discord client, runs the main file, registers every event handler,
   registers slash commands, dispatches chat-input interactions, and logs in with
   `DISCORD_TOKEN`;
@@ -286,6 +287,8 @@ browser and triggers the download.
 - The main file graph is compressed into `data`; per-command graphs are compressed into each
   command's `data` field; per-event handler graphs are compressed into
   `eventData: Map<string, Compressed>`. All use `compress-json` (`Compressed`).
+- Custom README Markdown is stored as plain text in `readme`; an empty or missing value means the
+  exported bot uses the default README template.
 - `updateMainGraph` also bumps `lastModified`.
 - Enabled Discord event names are stored as a `string[]` on the application row.
 - The bot token and environment-variable values are always encrypted, never stored as plaintext.
@@ -313,6 +316,7 @@ Crypto lives in `@disflow-team/utils` and is intentionally not documented in det
 | `/[id]/editor/bot/commands/[command]` | Per-command graph editor with the interaction palette.       |
 | `/[id]/editor/bot/events`      | Event dashboard: browse supported events and toggle handlers.      |
 | `/[id]/editor/bot/events/[event]` | Per-event graph editor with the event's node palette and saved graph. |
+| `/[id]/editor/bot/readme`      | README editor: custom Markdown with live preview; saved to `readme`. |
 | `/[id]/editor/bot/variables`   | Environment variables: encrypted values, sudo unlock, `.env` export. |
 | `/api/bot/info` (GET)          | Reads `X-Discord-Token`, checks the JWT shape/snowflake, calls Discord `/users/@me`, returns username/id/avatar. |
 

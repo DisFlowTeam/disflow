@@ -41,6 +41,7 @@
 		"jszip": "^3.10.2",
 		"litegraph.js": "^0.7.18",
 		"mode-watcher": "^1.1.0",
+		"svelte-markdown": "^0.4.1",
 		"tailwindcss": "^4.1.18"
 	}
 }

@@ -23,7 +23,7 @@ Select **Export bot** on the overview, events or commands page. The ZIP is named
 | `commands/` | One file per slash command you created |
 | `package.json` | The list of things the bot needs to run |
 | `.env.example` | A template for your bot token |
-| `README.md` | A short reminder of these steps |
+| `README.md` | Your bot's README, or the default setup reminder |
 
 ## Run your bot
 
