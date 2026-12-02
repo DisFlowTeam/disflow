@@ -16,9 +16,8 @@ import { onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import CommandOptionsDialog from "$lib/Components/Commands/CommandOptionsDialog.svelte";
-import BotPageHeader from "$lib/Components/Dashboard/BotPageHeader.svelte";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
-import ExportBotButton from "$lib/Components/Dashboard/ExportBotButton.svelte";
+import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
 import { Button } from "$lib/Components/ui/button";
 import * as Dialog from "$lib/Components/ui/dialog";
 import Input from "$lib/Components/ui/input/input.svelte";
@@ -234,9 +233,7 @@ async function confirmDelete() {
 	<div
 		class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8"
 	>
-		<BotPageHeader
-			botName={app?.name ?? "Loading application"}
-			avatar={app?.schema.avatar}
+		<PageHeader
 			title="Slash commands"
 			description="Create the slash commands your bot exposes in Discord. Everything is stored locally in this workspace."
 			meta={loading
@@ -255,8 +252,7 @@ async function confirmDelete() {
 				<Plus class="size-4" />
 				New command
 			</Button>
-			<ExportBotButton {app} />
-		</BotPageHeader>
+		</PageHeader>
 
 		<div
 			class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
@@ -322,32 +318,26 @@ async function confirmDelete() {
 					<article
 						class="group flex flex-col gap-4 rounded-xl border border-white/5 bg-card/60 p-5 transition-colors hover:border-blue-500/30 hover:bg-card"
 					>
-						<div class="flex items-start justify-between gap-3">
-							<div class="flex min-w-0 items-center gap-3">
-								<div
-									class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400"
-								>
-									<Slash class="size-4" />
-								</div>
-								<div class="min-w-0">
-									<h2 class="truncate font-mono text-sm font-semibold">
-										/{command.name}
-									</h2>
-									<p
-										class="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
-									>
-										Slash command{#if (command.options?.length ?? 0) > 0}
-											· {command.options.length} option{command.options
-												.length === 1
-												? ""
-												: "s"}{/if}
-									</p>
-								</div>
-							</div>
-							<span
-								class="rounded-full border border-[#5865F2]/30 bg-[#5865F2]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#b3bcff] uppercase"
-								>Discord</span
+						<div class="flex min-w-0 items-center gap-3">
+							<div
+								class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400"
 							>
+								<Slash class="size-4" />
+							</div>
+							<div class="min-w-0">
+								<h2 class="truncate font-mono text-sm font-semibold">
+									/{command.name}
+								</h2>
+								<p
+									class="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+								>
+									Slash command{#if (command.options?.length ?? 0) > 0}
+										· {command.options.length} option{command.options
+											.length === 1
+											? ""
+											: "s"}{/if}
+								</p>
+							</div>
 						</div>
 
 						<p

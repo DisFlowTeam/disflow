@@ -13,8 +13,8 @@ import Trash2 from "@lucide/svelte/icons/trash-2";
 import Unlock from "@lucide/svelte/icons/unlock";
 import { onMount } from "svelte";
 import { page } from "$app/state";
-import BotPageHeader from "$lib/Components/Dashboard/BotPageHeader.svelte";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
+import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
 import { Button } from "$lib/Components/ui/button";
 import * as Dialog from "$lib/Components/ui/dialog";
 import Input from "$lib/Components/ui/input/input.svelte";
@@ -324,9 +324,7 @@ async function confirmDelete() {
 	<div
 		class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8"
 	>
-		<BotPageHeader
-			botName={app?.name ?? "Loading application"}
-			avatar={app?.schema.avatar}
+		<PageHeader
 			title="Environment variables"
 			description="Store the secrets your bot needs. Values are encrypted with your passcode before they are written to local storage."
 			meta={loading
@@ -369,7 +367,7 @@ async function confirmDelete() {
 				<Plus class="size-4" />
 				New variable
 			</Button>
-		</BotPageHeader>
+		</PageHeader>
 
 		{#if errorMessage}
 			<div

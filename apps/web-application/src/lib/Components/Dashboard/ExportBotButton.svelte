@@ -42,7 +42,8 @@ async function exportBot() {
 
 <div class="flex flex-col items-end gap-2">
 	<Button
-		class="h-10 gap-2 bg-blue-600 px-4 text-white shadow-lg shadow-blue-950/40 hover:bg-blue-500"
+		size="lg"
+		class="gap-2 bg-blue-600 px-4 text-white shadow-lg shadow-blue-950/40 hover:bg-blue-500"
 		onclick={exportBot}
 		disabled={exporting || !app}
 	>

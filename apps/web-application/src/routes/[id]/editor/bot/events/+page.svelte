@@ -7,13 +7,13 @@ import Zap from "@lucide/svelte/icons/zap";
 import { onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
-import BotPageHeader from "$lib/Components/Dashboard/BotPageHeader.svelte";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
-import ExportBotButton from "$lib/Components/Dashboard/ExportBotButton.svelte";
+import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
 import { Button } from "$lib/Components/ui/button";
 import Input from "$lib/Components/ui/input/input.svelte";
 import { EVENT_META, GROUP_ICONS, GROUP_ORDER } from "$lib/Constants/EventMeta";
 import {
+	PORTAL_INTENT_LABELS,
 	SUPPORTED_EVENTS,
 	type SupportedEvent,
 } from "$lib/Constants/SupportedEvents";
@@ -63,6 +63,9 @@ const filteredSections = $derived.by(() => {
 			event.name,
 			meta?.description ?? "",
 			...(event.intentsRequired ?? []),
+			...(event.intentsRequired ?? []).map(
+				(intent) => PORTAL_INTENT_LABELS[intent] ?? "",
+			),
 		]
 			.join(" ")
 			.toLowerCase();
@@ -145,9 +148,7 @@ async function toggleEvent(event: SupportedEvent) {
 	<div
 		class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8"
 	>
-		<BotPageHeader
-			botName={app?.name ?? "Loading application"}
-			avatar={app?.schema.avatar}
+		<PageHeader
 			title="Events"
 			description="Choose which Discord events your bot listens to. Enabled events are saved with this application and can be wired into your bot's logic."
 			meta={loading
@@ -155,11 +156,9 @@ async function toggleEvent(event: SupportedEvent) {
 				: [
 						`${activeCount} active`,
 						`${SUPPORTED_EVENTS.length} available`,
-						`${intentCount} intents auto-managed`,
+						`${intentCount} privileged ${intentCount === 1 ? "intent" : "intents"}`,
 					]}
-		>
-			<ExportBotButton {app} />
-		</BotPageHeader>
+		/>
 
 		{#if errorMessage}
 			<div
@@ -303,15 +302,15 @@ async function toggleEvent(event: SupportedEvent) {
 								<div class="flex flex-wrap gap-1.5">
 									{#each event.intentsRequired ?? [] as intent (intent)}
 										<span
-											class="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+											class="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 text-[10px] text-muted-foreground"
 										>
-											{intent}
+											{PORTAL_INTENT_LABELS[intent] ?? intent}
 										</span>
 									{:else}
 										<span
-											class="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+											class="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 text-[10px] text-muted-foreground"
 										>
-											No intents required
+											No privileged intents
 										</span>
 									{/each}
 								</div>

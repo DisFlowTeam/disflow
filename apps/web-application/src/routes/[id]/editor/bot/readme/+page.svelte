@@ -8,8 +8,8 @@ import Save from "@lucide/svelte/icons/save";
 import { onMount } from "svelte";
 import SvelteMarkdown from "svelte-markdown";
 import { page } from "$app/state";
-import BotPageHeader from "$lib/Components/Dashboard/BotPageHeader.svelte";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
+import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
 import { Button } from "$lib/Components/ui/button";
 import Textarea from "$lib/Components/ui/textarea/textarea.svelte";
 import { DEFAULT_README, resolveReadme } from "$lib/Constants/Readme";
@@ -129,15 +129,14 @@ function loadDefault() {
 	<div
 		class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8"
 	>
-		<BotPageHeader
-			botName={app?.name ?? "Loading application"}
-			avatar={app?.schema.avatar}
+		<PageHeader
 			title="README"
 			description="Write the README.md that ships with your exported bot. Leave it empty to use the default template."
 			{meta}
 		>
 			<Button
 				variant="outline"
+				size="lg"
 				onclick={loadDefault}
 				disabled={loading || saving || !app}
 			>
@@ -145,14 +144,15 @@ function loadDefault() {
 				Load default
 			</Button>
 			<Button
-				class="h-10 gap-2 bg-blue-600 px-4 text-white shadow-lg shadow-blue-950/40 hover:bg-blue-500"
+				size="lg"
+				class="gap-2 bg-blue-600 px-4 text-white shadow-lg shadow-blue-950/40 hover:bg-blue-500"
 				onclick={save}
 				disabled={!app || loading || saving || !dirty}
 			>
 				<Save class="size-4" />
 				{saving ? "Saving…" : "Save README"}
 			</Button>
-		</BotPageHeader>
+		</PageHeader>
 
 		{#if errorMessage}
 			<div

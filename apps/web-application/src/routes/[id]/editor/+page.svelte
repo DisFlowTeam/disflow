@@ -16,9 +16,9 @@ import Zap from "@lucide/svelte/icons/zap";
 import { type Component, onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
-import BotPageHeader from "$lib/Components/Dashboard/BotPageHeader.svelte";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
 import ExportBotButton from "$lib/Components/Dashboard/ExportBotButton.svelte";
+import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
 import { Button } from "$lib/Components/ui/button";
 
 const id = $derived(page.params.id ?? "");
@@ -149,9 +149,7 @@ async function copyId() {
 	<div
 		class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8"
 	>
-		<BotPageHeader
-			botName={app?.name ?? "Loading application"}
-			avatar={app?.schema.avatar}
+		<PageHeader
 			title="Overview"
 			description="A quick look at your bot's commands, event handlers and local environment."
 			meta={loading
@@ -164,14 +162,14 @@ async function copyId() {
 		>
 			<Button
 				variant="outline"
-				size="sm"
+				size="lg"
 				href={resolve("/[id]/editor/bot/main", { id })}
 			>
 				<Code class="size-4" />
 				Open editor
 			</Button>
 			<ExportBotButton {app} />
-		</BotPageHeader>
+		</PageHeader>
 
 		{#if errorMessage}
 			<div
