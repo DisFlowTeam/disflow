@@ -8,13 +8,22 @@ import FileTerminal from "@lucide/svelte/icons/file-terminal";
 import FileText from "@lucide/svelte/icons/file-text";
 import House from "@lucide/svelte/icons/house";
 import { redirect } from "@sveltejs/kit";
-import { onMount } from "svelte";
+import { onDestroy, onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import * as DropdownMenu from "$lib/Components/ui/dropdown-menu";
 import * as Sidebar from "$lib/Components/ui/sidebar";
+import { chrome } from "$lib/state/chrome.svelte";
 
 const sidebar = Sidebar.useSidebar();
+
+$effect(() => {
+	chrome.navbarHidden = !sidebar.open && !sidebar.isMobile;
+});
+
+onDestroy(() => {
+	chrome.navbarHidden = false;
+});
 
 let bots = $state<Application[]>([]);
 
@@ -25,6 +34,7 @@ onMount(() => {
 
 const id = page.params.id;
 const currentPath = $derived(page.url.pathname);
+const currentBot = $derived(bots.find((bot) => bot.id === id));
 
 let botsFiltered = $derived(
 	bots
@@ -60,11 +70,48 @@ const sidebarItemsLogic = [
 ];
 </script>
 
-<Sidebar.Root class="h-[calc(100vh-5rem)] top-20" collapsible="icon">
+<Sidebar.Root
+	class={chrome.navbarHidden
+		? "top-0 h-screen"
+		: "top-14 h-[calc(100vh-3.5rem)]"}
+	collapsible="icon"
+>
 	<Sidebar.Content>
 		<Sidebar.Group>
 			<Sidebar.GroupContent>
-				<Sidebar.GroupLabel>Overview</Sidebar.GroupLabel>
+				<div
+					class="flex items-center gap-3 rounded-lg border border-white/5 bg-white/2 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
+				>
+					<div class="relative shrink-0">
+						<img
+							src={currentBot?.schema.avatar || "/DISFLOW_ICO.png"}
+							alt=""
+							class="size-9 rounded-full border border-white/10 bg-neutral-900 object-cover"
+						/>
+						<span
+							class="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-sidebar bg-emerald-400"
+						></span>
+					</div>
+					<div class="min-w-0 group-data-[collapsible=icon]:hidden">
+						<p class="truncate text-sm font-medium">
+							{currentBot?.name ?? "Loading application"}
+						</p>
+						<p class="truncate text-[11px] text-muted-foreground">
+							Discord application
+						</p>
+					</div>
+				</div>
+			</Sidebar.GroupContent>
+		</Sidebar.Group>
+		<Sidebar.Group>
+			<Sidebar.GroupContent>
+				<!-- Collapsed labels are pulled over the previous item with -mt-8 but stay
+				     hit-testable, so disable pointer events to keep links clickable. -->
+				<Sidebar.GroupLabel
+					class="group-data-[collapsible=icon]:pointer-events-none"
+				>
+					Overview
+				</Sidebar.GroupLabel>
 				<Sidebar.Menu>
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton isActive={currentPath === generalHref}>
@@ -80,7 +127,11 @@ const sidebarItemsLogic = [
 				</Sidebar.Menu>
 			</Sidebar.GroupContent>
 			<Sidebar.GroupContent>
-				<Sidebar.GroupLabel>Application Logic</Sidebar.GroupLabel>
+				<Sidebar.GroupLabel
+					class="group-data-[collapsible=icon]:pointer-events-none"
+				>
+					Application Logic
+				</Sidebar.GroupLabel>
 				<Sidebar.Menu>
 					{#each sidebarItemsLogic as item, i (i)}
 						<Sidebar.MenuItem>
@@ -102,7 +153,11 @@ const sidebarItemsLogic = [
 				</Sidebar.Menu>
 			</Sidebar.GroupContent>
 			<Sidebar.GroupContent>
-				<Sidebar.GroupLabel>Environment</Sidebar.GroupLabel>
+				<Sidebar.GroupLabel
+					class="group-data-[collapsible=icon]:pointer-events-none"
+				>
+					Environment
+				</Sidebar.GroupLabel>
 				<Sidebar.Menu>
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton isActive={currentPath === variablesHref}>
@@ -110,7 +165,7 @@ const sidebarItemsLogic = [
 								<!-- TODO: Add routes to environment -->
 								<a href={variablesHref} {..._props}>
 									<Container />
-									Variables
+									Secrets
 								</a>
 							{/snippet}
 						</Sidebar.MenuButton>

@@ -1,7 +1,6 @@
 <script lang="ts">
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
 import Bell from "@lucide/svelte/icons/bell";
-import ExternalLink from "@lucide/svelte/icons/external-link";
 import Gift from "@lucide/svelte/icons/gift";
 import Hash from "@lucide/svelte/icons/hash";
 import MessageSquare from "@lucide/svelte/icons/message-square";
@@ -12,6 +11,7 @@ import Sparkles from "@lucide/svelte/icons/sparkles";
 import Users from "@lucide/svelte/icons/users";
 import { onMount } from "svelte";
 import { resolve } from "$app/paths";
+import Github from "$lib/Components/icons/Github.svelte";
 import { Button } from "$lib/Components/ui/button";
 
 const phrases = ["Hello World", "I am alive!", "Make yours now"];
@@ -152,7 +152,7 @@ onMount(() => {
 					variant="outline"
 					class="h-11 gap-2 border-white/15 bg-white/5 px-5 text-white hover:bg-white/10 hover:text-white"
 				>
-					<ExternalLink class="size-4" />
+					<Github class="size-4" />
 					View source
 				</Button>
 			</div>
