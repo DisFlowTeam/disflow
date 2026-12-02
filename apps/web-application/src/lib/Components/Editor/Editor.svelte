@@ -111,9 +111,7 @@ onMount(() => {
 		{
 			autoresize: false,
 		},
-		// A graph editor does not need a high frame rate; 30fps is plenty and
-		// keeps the GPU cost low. Rendering pauses while the tab is hidden.
-		{ maxFps: 30 },
+		{ maxFps: 60 },
 	);
 
 	// The canvas is sized by CSS, so layout changes alter its display box
