@@ -24,6 +24,17 @@ export interface SupportedEvent {
 	warn?: string;
 }
 
+/**
+ * The only privileged intents users can toggle in the Discord Developer Portal.
+ * Standard intents are added automatically by the generator and never need to
+ * be enabled manually, so they are not surfaced in the UI.
+ */
+export const PORTAL_INTENT_LABELS: Record<string, string> = {
+	GuildPresences: "Presence Intent",
+	GuildMembers: "Server Members Intent",
+	MessageContent: "Message Content Intent",
+};
+
 export const SUPPORTED_EVENTS: SupportedEvent[] = [
 	{
 		name: "Ready",
@@ -40,8 +51,8 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageCreate, async (disflowMessage) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "MessageContent"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
+		intentsRequired: ["MessageContent"],
+		warn: 'Enable the "Message Content Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Guild Create",
@@ -50,8 +61,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildCreate, async (guild) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Guild Delete",
@@ -60,8 +69,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildDelete, async (guild) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Guild Update",
@@ -70,8 +77,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildUpdate, async (oldGuild, newGuild) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Guild Member Add",
@@ -81,7 +86,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
-		warn: 'This event requires the "Guild Members" intent to be toggled in the Discord Developer Portal.',
+		warn: 'Enable the "Server Members Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Guild Member Remove",
@@ -91,7 +96,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
-		warn: 'This event requires the "Guild Members" intent to be toggled in the Discord Developer Portal.',
+		warn: 'Enable the "Server Members Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Guild Member Update",
@@ -101,7 +106,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
-		warn: 'This event requires the "Guild Members" intent to be toggled in the Discord Developer Portal.',
+		warn: 'Enable the "Server Members Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Channel Create",
@@ -110,8 +115,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelCreate, async (channel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Channel Delete",
@@ -120,8 +123,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelDelete, async (channel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Channel Update",
@@ -130,8 +131,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelUpdate, async (oldChannel, newChannel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Channel Pins Update",
@@ -140,8 +139,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelPinsUpdate, async (channel, date) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["Guilds"],
-		warn: 'This event requires the "Guilds" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Interaction Create",
@@ -158,8 +155,8 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageDelete, async (message) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "MessageContent"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
+		intentsRequired: ["MessageContent"],
+		warn: 'Enable the "Message Content Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Message Reaction Add",
@@ -168,8 +165,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionAdd, async (reaction, user) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "GuildMessageReactions"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Message Reaction Remove",
@@ -178,8 +173,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionRemove, async (reaction, user) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "GuildMessageReactions"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Message Reaction Remove All",
@@ -188,8 +181,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionRemoveAll, async (message, reactions) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "GuildMessageReactions"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Message Reaction Remove Emoji",
@@ -198,8 +189,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionRemoveEmoji, async (reaction) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "GuildMessageReactions"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Message Update",
@@ -208,8 +197,8 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageUpdate, async (oldMessage, newMessage) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "MessageContent"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
+		intentsRequired: ["MessageContent"],
+		warn: 'Enable the "Message Content Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Message Delete Bulk",
@@ -218,8 +207,8 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageBulkDelete, async (messages, channel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessages", "MessageContent"],
-		warn: 'This event requires the "Message Content" intent to be toggled in the Discord Developer Portal.',
+		intentsRequired: ["MessageContent"],
+		warn: 'Enable the "Message Content Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Voice State Update",
@@ -228,8 +217,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.VoiceStateUpdate, async (oldState, newState) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildVoiceStates"],
-		warn: 'This event requires the "Guild Voice States" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "Presence Update",
@@ -239,7 +226,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildPresences"],
-		warn: 'This event requires the "Guild Presences" intent to be toggled in the Discord Developer Portal.',
+		warn: 'Enable the "Presence Intent" in the Discord Developer Portal.',
 	},
 	{
 		name: "Typing Start",
@@ -248,8 +235,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.TypingStart, async (typing) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
-		intentsRequired: ["GuildMessageTyping"],
-		warn: 'This event requires the "Guild Message Typing" intent to be toggled in the Discord Developer Portal.',
 	},
 	{
 		name: "User Update",
@@ -259,6 +244,6 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
-		warn: 'This event requires the "Guild Members" intent to be toggled in the Discord Developer Portal.',
+		warn: 'Enable the "Server Members Intent" in the Discord Developer Portal.',
 	},
 ];

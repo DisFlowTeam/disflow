@@ -7,7 +7,10 @@ import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import Editor from "$lib/Components/Editor/Editor.svelte";
 import { Button } from "$lib/Components/ui/button";
-import { SUPPORTED_EVENTS } from "$lib/Constants/SupportedEvents";
+import {
+	PORTAL_INTENT_LABELS,
+	SUPPORTED_EVENTS,
+} from "$lib/Constants/SupportedEvents";
 import { graphHasRoot } from "$lib/codegen/graph";
 
 function safeDecode(value: string | undefined) {
@@ -91,7 +94,9 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 					{event?.name ?? "Unknown event"}
 				</p>
 				<p class="truncate text-xs text-muted-foreground">
-					{event?.intentsRequired?.join(", ") || "No intents required"}
+					{event?.intentsRequired
+						?.map((intent) => PORTAL_INTENT_LABELS[intent] ?? intent)
+						.join(", ") || "No privileged intents"}
 				</p>
 			</div>
 		</div>
