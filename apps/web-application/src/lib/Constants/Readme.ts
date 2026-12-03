@@ -3,17 +3,18 @@ export const DEFAULT_README = `# DisFlow Discord Bot
 Generated with DisFlow.
 
 ## Setup
+1. Install [NodeJS](https://nodejs.org/en/download)
 
-1. Install dependencies:
+2. Install dependencies:
 
    \`\`\`bash
    npm install
    \`\`\`
 
-2. Copy \`.env.example\` to \`.env\` and add your Discord bot token. On older Node
+3. Copy \`.env.example\` to \`.env\` and add your Discord bot token. On older Node
    versions, export \`DISCORD_TOKEN\` in your shell instead.
 
-3. Start the bot:
+4. Start the bot:
 
    \`\`\`bash
    npm start
