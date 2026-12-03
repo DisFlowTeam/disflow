@@ -4,6 +4,6 @@ export default defineConfig({
 	test: {
 		environment: "happy-dom",
 		setupFiles: ["vitest.setup.ts"],
-		include: [`${__dirname}/tests/*.ts`],
+		include: ["tests/*.ts"],
 	},
 });

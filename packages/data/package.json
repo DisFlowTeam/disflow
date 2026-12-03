@@ -4,12 +4,16 @@
 	"version": "1.0.0",
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "tsdown"
+		"build": "tsdown",
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@disflow-team/tsconfig": "workspace:^",
 		"@disflow-team/utils": "workspace:^",
-		"tsdown": "0.21.7"
+		"fake-indexeddb": "^6.2.8",
+		"happy-dom": "^20.9.0",
+		"tsdown": "0.21.7",
+		"vitest": "^4.1.6"
 	},
 	"dependencies": {
 		"compress-json": "^3.4.0",
