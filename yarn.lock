@@ -770,7 +770,9 @@ __metadata:
   dependencies:
     "@disflow-team/tsconfig": "workspace:^"
     "@disflow-team/utils": "workspace:^"
+    happy-dom: "npm:^20.9.0"
     litegraph.js: "npm:^0.7.18"
+    vitest: "npm:^4.1.6"
   languageName: unknown
   linkType: soft
 
