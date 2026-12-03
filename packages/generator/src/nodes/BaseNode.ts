@@ -48,7 +48,7 @@ export function constructImportId(statement: AllImportDeclaration) {
 	let importId = "";
 
 	if (statement.type === ImportType.Object)
-		importId = `[${statement.module.sort().join("|")}]`;
+		importId = `[${[...statement.module].sort().join("|")}]`;
 	else importId = statement.module;
 
 	importId += `@${statement.from}`;

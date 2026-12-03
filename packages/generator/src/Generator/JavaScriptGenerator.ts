@@ -194,6 +194,7 @@ export class JavaScriptGenerator extends BaseGenerator {
 					`WARNING: Node ${processingNode.title} does not have a generator function`,
 				);
 				code.push(JavaScriptConstantStrings.NoOp);
+				processingNode = this.getExecOutputNode(processingNode);
 				continue;
 			}
 
@@ -206,12 +207,14 @@ export class JavaScriptGenerator extends BaseGenerator {
 		return code.join("\n");
 	}
 
-	isGhostNode(node: BaseNode) {
+	isGhostNode(node: BaseNode): boolean {
 		if (node.isAnyOutputConnected()) return false;
 
 		for (const input of node.inputs) {
 			if (input.link) return false;
 		}
+
+		return true;
 	}
 
 	graphToCode(graph: LGraph): {
@@ -230,8 +233,9 @@ export class JavaScriptGenerator extends BaseGenerator {
 
 		// filter all the 'roots'
 		const roots = nodes.filter((node) => {
-			// filter and create import statements at the same time.
-			if (!this.isGhostNode(node)) {
+			// roots always contribute their imports/intents, even when their
+			// handler body is empty; other disconnected nodes are ghosts.
+			if (!this.isGhostNode(node) || node instanceof RootNode) {
 				this.collectImports(node);
 				this.collectIntents(node);
 			}
@@ -239,7 +243,7 @@ export class JavaScriptGenerator extends BaseGenerator {
 		});
 
 		if (roots.length === 0)
-			throw new GenerationError("Node roots were found in the graph.");
+			throw new GenerationError("No root nodes were found in the graph.");
 
 		const defaultRootIndex = roots.findIndex(
 			(node) => node instanceof OnProgramStartNode,
@@ -286,9 +290,9 @@ export class JavaScriptGenerator extends BaseGenerator {
 
 		jsonDeps["discord.js"] = "^14";
 
-		const intents = ["Guilds", ...structuredClone(this.intents)].map(
-			(v) => `\tDisflowDJS.GatewayIntentBits.${v}`,
-		);
+		const intents = [
+			...new Set(["Guilds", ...structuredClone(this.intents)]),
+		].map((v) => `\tDisflowDJS.GatewayIntentBits.${v}`);
 
 		// reset all the cache
 		this.reset();
@@ -341,7 +345,7 @@ export class JavaScriptGenerator extends BaseGenerator {
 					this.imports.set(modId, previousStatement);
 				} else {
 					this.imports.set(modId, {
-						modules: statement.module,
+						modules: [...statement.module],
 						type: statement.type,
 						version: statement.packageVersion,
 						package: statement.from,
@@ -383,7 +387,7 @@ export class JavaScriptGenerator extends BaseGenerator {
 					case ImportType.Object: {
 						statement = `import {\n${v.modules
 							.map((s) => `\t${s}`)
-							.join("\n")
+							.join(",\n")
 							.trimEnd()}\n}`;
 						break;
 					}
