@@ -162,7 +162,24 @@ onMount(() => {
 
 	fitToNodes();
 
+	const closeContextMenus = () => {
+		// `closeAllContextMenus` lives on the LiteGraph namespace at runtime, but
+		// the shipped typings only declare it on `ContextMenu`.
+		const closeAll = (
+			LiteGraph as unknown as {
+				closeAllContextMenus?: (target: Window) => void;
+			}
+		).closeAllContextMenus;
+
+		closeAll?.(window);
+	};
+
 	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.key === "Escape") {
+			closeContextMenus();
+			return;
+		}
+
 		if (event.key.toLowerCase() !== "f" || event.ctrlKey || event.metaKey) return;
 		if (
 			event.target instanceof HTMLElement &&
@@ -173,10 +190,96 @@ onMount(() => {
 		fitToNodes();
 	};
 
+	// Litegraph menus are appended to <body> and only close when the canvas is
+	// clicked. Dismiss them when the user clicks anywhere outside a menu, and
+	// remember which menu item opened the current submenu.
+	let menuSourceItem: HTMLElement | null = null;
+	let menuAnchor = { x: 0, y: 0 };
+
+	const menuItemFrom = (target: EventTarget | null) => {
+		if (!(target instanceof Element)) return null;
+
+		const item = target.closest(".litemenu-entry");
+		return item instanceof HTMLElement ? item : null;
+	};
+
+	const onMouseOver = (event: MouseEvent) => {
+		const item = menuItemFrom(event.target);
+		if (item) menuSourceItem = item;
+	};
+
+	const onMouseDown = (event: MouseEvent) => {
+		menuAnchor = { x: event.clientX, y: event.clientY };
+
+		const item = menuItemFrom(event.target);
+
+		if (item) {
+			menuSourceItem = item;
+			return;
+		}
+
+		menuSourceItem = null;
+		closeContextMenus();
+	};
+
+	// Litegraph clamps menus against document.body (which is shorter than the
+	// viewport here) and positions nested "Add Node" submenus from a stale
+	// event, so they can appear far away from the item that opened them.
+	// Re-anchor and clamp every menu as it is added instead.
+	const positionMenu = (menu: HTMLElement) => {
+		const margin = 8;
+		const rect = menu.getBoundingClientRect();
+		let left = Number.parseFloat(menu.style.left) || 0;
+		let top = Number.parseFloat(menu.style.top) || 0;
+
+		if (menuSourceItem?.isConnected) {
+			const itemRect = menuSourceItem.getBoundingClientRect();
+			left = itemRect.right;
+			top = itemRect.top;
+		} else {
+			// Litegraph anchored this menu to the cursor but then clamped it
+			// against document.body. Re-anchor to the click and clamp against
+			// the actual viewport instead.
+			const hasTitle = menu.querySelector(".litemenu-title") !== null;
+			left = menuAnchor.x - 10;
+			top = menuAnchor.y - 10 - (hasTitle ? 20 : 0);
+		}
+
+		if (left + rect.width + margin > window.innerWidth) {
+			left = menuSourceItem
+				? menuSourceItem.getBoundingClientRect().left - rect.width
+				: window.innerWidth - rect.width - margin;
+		}
+
+		if (top + rect.height + margin > window.innerHeight) {
+			top = window.innerHeight - rect.height - margin;
+		}
+
+		menu.style.left = `${Math.max(margin, Math.round(left))}px`;
+		menu.style.top = `${Math.max(margin, Math.round(top))}px`;
+	};
+
+	const menuObserver = new MutationObserver((mutations) => {
+		for (const mutation of mutations) {
+			for (const node of mutation.addedNodes) {
+				if (node instanceof HTMLElement && node.matches(".litecontextmenu"))
+					positionMenu(node);
+			}
+		}
+	});
+
+	menuObserver.observe(document.body, { childList: true });
+
 	window.addEventListener("keydown", onKeyDown);
+	document.addEventListener("mouseover", onMouseOver, true);
+	document.addEventListener("mousedown", onMouseDown, true);
 
 	return () => {
 		window.removeEventListener("keydown", onKeyDown);
+		document.removeEventListener("mouseover", onMouseOver, true);
+		document.removeEventListener("mousedown", onMouseDown, true);
+		menuObserver.disconnect();
+		closeContextMenus();
 		resizeObserver.disconnect();
 		destroyEditor(c);
 		editorGraph = undefined;
@@ -201,7 +304,13 @@ async function saveGraph() {
 }
 </script>
 
-<div class="relative flex h-full w-full">
+<!--
+	`litegraph` is required here: litegraph appends its node panel, dialogs and
+	search boxes to the canvas parent and styles them with `.litegraph .dialog`
+	selectors. Without the class those rules never match, leaving the panel
+	unstyled and overflowing the canvas.
+-->
+<div class="litegraph relative flex h-full w-full">
 	<div class="absolute top-4 right-4 z-20 flex flex-col items-end gap-2">
 		<div class="flex items-center gap-2">
 			<Button

@@ -126,6 +126,16 @@
 		@apply text-white! p-3! bg-[#222222]!;
 	}
 
+	/*
+	 * The editor wrapper carries `.litegraph` (see Editor.svelte) so litegraph's
+	 * dialog panel styles apply. That also opts graphdialogs into litegraph's
+	 * `.litegraph .graphdialog { position: fixed }` rule, but litegraph positions
+	 * them relative to the canvas parent, so keep them absolute.
+	 */
+	.litegraph .graphdialog {
+		@apply absolute!;
+	}
+
 	.graphdialog button {
 		@apply rounded-md! px-2! text-center! ml-3! hover:bg-[#404040]! bg-[#444444]! transition-colors! cursor-pointer!;
 	}

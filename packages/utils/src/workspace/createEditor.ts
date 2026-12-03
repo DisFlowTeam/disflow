@@ -1,4 +1,4 @@
-import { LGraph, LGraphCanvas } from "litegraph.js";
+import { LGraph, LGraphCanvas, LiteGraph } from "litegraph.js";
 import {
 	type FrameLimitOptions,
 	limitFrameRate,
@@ -84,4 +84,40 @@ export function destroyEditor(target?: LGraphCanvas) {
 
 	current.stopRendering();
 	current.unbindEvents();
+
+	// Litegraph appends panels/dialogs to the canvas parent and menus/search
+	// boxes to the document. They are not tied to the canvas lifecycle, so
+	// remove any that are still open when the editor goes away.
+	const parent = current.canvas?.parentNode;
+	parent
+		?.querySelectorAll(".litegraph.dialog, .graphdialog")
+		.forEach((element) => {
+			element.remove();
+		});
+
+	// `closeAllContextMenus` is on the namespace at runtime even though the
+	// shipped typings declare it on `ContextMenu`.
+	const closeAll = (
+		LiteGraph as unknown as {
+			closeAllContextMenus?: (target: Window) => void;
+		}
+	).closeAllContextMenus;
+
+	const ownerWindow = current.canvas?.ownerDocument?.defaultView;
+	if (ownerWindow) {
+		closeAll?.(ownerWindow);
+
+		const searchBoxes = ownerWindow.document.querySelectorAll(
+			".litegraph.litesearchbox",
+		);
+		if (searchBoxes.length > 0) {
+			searchBoxes.forEach((element) => {
+				element.remove();
+			});
+
+			// The search box locks body scrolling while it is open; restore it
+			// because removing the element skips litegraph's own close handler.
+			ownerWindow.document.body.style.overflow = "";
+		}
+	}
 }
