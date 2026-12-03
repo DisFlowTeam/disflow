@@ -56,6 +56,26 @@ class ApplicationManager {
 }
 ```
 
+# Serializing applications
+
+`Application` can produce a plain, JSON-serializable snapshot and rebuild an
+application from it. The bot token and encrypted environment variables are never
+included, so snapshots are safe to share.
+
+```ts
+const snapshot = app.serialize(); // Record<string, unknown>
+
+// Rebuild in memory without touching IndexedDB.
+const restored = await Application.deserialize(snapshot);
+
+// Rebuild and persist it as a new row (throws if the id already exists).
+const stored = await Application.deserialize(snapshot, true);
+```
+
+Because secrets are omitted, a deserialized application has an empty token and no
+environment variables. Enter sudo mode and set them again before exporting or
+running the bot.
+
 # Main file graph
 
 The main file is a litegraph document stored compressed in `ApplicationSchema.data`. Read and

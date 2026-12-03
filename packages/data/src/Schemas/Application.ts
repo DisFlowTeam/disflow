@@ -139,6 +139,19 @@ export type ApplicationCreationOptions = Omit<
 	| "lastModified"
 >;
 
+export interface SerializedApplication extends Record<string, unknown> {
+	name: string;
+	id: string;
+	avatar?: string;
+	description?: string;
+	data: Compressed;
+	commands: Command[];
+	events: string[];
+	eventData: Record<string, Compressed>;
+	readme?: string;
+	lastModified: string;
+}
+
 const LOCKS = {
 	COMMAND_PROCESSING: "COMMAND",
 	ENV: "ENV_VAR",
@@ -209,6 +222,103 @@ export class Application {
 			created: true,
 			app: new Application(realSchema),
 		};
+	}
+
+	serialize(): SerializedApplication {
+		return {
+			name: this.schema.name,
+			id: this.schema.id,
+			avatar: this.schema.avatar,
+			description: this.schema.description,
+			data: this.schema.data,
+			commands: [...this.schema.commands.values()],
+			events: [...this.schema.events],
+			eventData: Object.fromEntries(this.schema.eventData),
+			readme: this.schema.readme,
+			lastModified: this.schema.lastModified.toISOString(),
+		};
+	}
+
+	static async deserialize(
+		payload: Record<string, unknown>,
+		store = false,
+	): Promise<Application> {
+		const commands = new Map<string, Command>();
+		const rawCommands = Array.isArray(payload.commands) ? payload.commands : [];
+
+		for (const entry of rawCommands) {
+			if (!entry || typeof entry !== "object") continue;
+
+			const command = entry as Partial<Command>;
+			const name = typeof command.name === "string" ? command.name.trim() : "";
+
+			if (!name) continue;
+
+			commands.set(name, {
+				name,
+				description:
+					typeof command.description === "string" ? command.description : "",
+				options: Array.isArray(command.options) ? command.options : [],
+				data: command.data ?? compress({}),
+			});
+		}
+
+		const eventData = new Map<string, Compressed>();
+		if (payload.eventData && typeof payload.eventData === "object") {
+			for (const [name, data] of Object.entries(
+				payload.eventData as Record<string, Compressed>,
+			)) {
+				if (data !== undefined) eventData.set(name, data);
+			}
+		}
+
+		const lastModified = new Date(
+			typeof payload.lastModified === "string"
+				? payload.lastModified
+				: Date.now(),
+		);
+
+		const schema: ApplicationSchema = {
+			name:
+				typeof payload.name === "string"
+					? payload.name
+					: "Untitled application",
+			id: typeof payload.id === "string" ? payload.id : "",
+			avatar: typeof payload.avatar === "string" ? payload.avatar : undefined,
+			description:
+				typeof payload.description === "string"
+					? payload.description
+					: undefined,
+			data: (payload.data as Compressed | undefined) ?? compress({}),
+			commands,
+			events: Array.isArray(payload.events)
+				? payload.events.filter(
+						(name): name is string => typeof name === "string",
+					)
+				: [],
+			eventData,
+			readme: typeof payload.readme === "string" ? payload.readme : undefined,
+			environment: {
+				variables: new Map(),
+			},
+			token: "",
+			lastModified: Number.isNaN(lastModified.getTime())
+				? new Date()
+				: lastModified,
+		};
+
+		if (!schema.id) {
+			throw new Error("Cannot deserialize an application without an id.");
+		}
+
+		const app = new Application(schema);
+
+		if (store) {
+			const database = createSingleton();
+			await database.applications.add(app.schema);
+		}
+
+		return app;
 	}
 
 	get id() {
