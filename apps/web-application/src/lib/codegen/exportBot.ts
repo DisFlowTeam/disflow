@@ -264,7 +264,17 @@ function buildIndexFile(
 		);
 	}
 
-	lines.push(...registrations, "", "await disflowClient.login(token);", "");
+	lines.push(
+		...registrations,
+		"",
+		// heh 'tiny' little watermark. hopefully users dont mind it.
+		`const DISFLOW_LOGO = ${JSON.stringify(DISFLOW_LOGO)};`,
+		"",
+		"console.log(DISFLOW_LOGO);",
+		"",
+		"await disflowClient.login(token);",
+		"",
+	);
 
 	return lines.join("\n");
 }
@@ -286,6 +296,24 @@ function buildPackageJson(dependencies: Record<string, string>) {
 		"\t",
 	)}\n`;
 }
+
+export const DISFLOW_LOGO = `${[
+	"                                                                                                              ",
+	"    ,---,                                   ,--,                           ",
+	"  .'  .' `\\    ,--,                 .--., ,--.'|                           ",
+	",---.'     \\ ,--.'|               ,--.'  \\|  | :     ,---.           .---. ",
+	"|   |  .`\\  ||  |,      .--.--.   |  | /\\/:  : '    '   ,'\\         /. ./| ",
+	":   : |  '  |`--'_     /  /    '  :  : :  |  ' |   /   /   |     .-'-. ' | ",
+	"|   ' '  ;  :,' ,'|   |  :  /`./  :  | |-,'  | |  .   ; ,. :    /___/ \\: | ",
+	"'   | ;  .  |'  | |   |  :  ;_    |  : :/||  | :  '   | |: : .-'.. '   ' . ",
+	"|   | :  |  '|  | :    \\  \\    `. |  |  .''  : |__'   | .; :/___/ \\:     ' ",
+	"'   : | /  ; '  : |__   `----.   \\'  : '  |  | '.'|   :    |.   \\  ' .\\    ",
+	"|   | '` ,/  |  | '.'| /  /`--'  /|  | |  ;  :    ;\\   \\  /  \\   \\   ' \\ | ",
+	";   :  .'    ;  :    ;'--'.     / |  : \\  |  ,   /  `----'    \\   \\  |--\"  ",
+	"|   ,.'      |  ,   /   `--'---'  |  |,'   ---`-'              \\   \\ |     ",
+	"'---'         ---`-'              `--'                          '---\"                                                                         ",
+].join("\n")}
+`;
 
 export async function generateBotProject(
 	app: Application,
