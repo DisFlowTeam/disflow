@@ -9,6 +9,7 @@ import Code from "@lucide/svelte/icons/code";
 import Command from "@lucide/svelte/icons/command";
 import Copy from "@lucide/svelte/icons/copy";
 import Database from "@lucide/svelte/icons/database";
+import Download from "@lucide/svelte/icons/download";
 import KeyRound from "@lucide/svelte/icons/key-round";
 import Rocket from "@lucide/svelte/icons/rocket";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
@@ -20,6 +21,7 @@ import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
 import ExportBotButton from "$lib/Components/Dashboard/ExportBotButton.svelte";
 import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
 import { Button } from "$lib/Components/ui/button";
+import { downloadText } from "$lib/download";
 
 const id = $derived(page.params.id ?? "");
 
@@ -139,6 +141,19 @@ async function copyId() {
 		// Clipboard access can be denied; the ID is still visible.
 	}
 }
+
+function downloadProject() {
+	if (!app) return;
+
+	const safeName =
+		app.name.trim().replace(/[<>:"/\\|?*\p{Cc}]/gu, "-") || "bot";
+
+	downloadText(
+		JSON.stringify(app.serialize(), null, 2),
+		`${safeName}.df`,
+		"application/json",
+	);
+}
 </script>
 
 <svelte:head>
@@ -167,6 +182,15 @@ async function copyId() {
 			>
 				<Code class="size-4" />
 				Open editor
+			</Button>
+			<Button
+				variant="outline"
+				size="lg"
+				onclick={downloadProject}
+				disabled={!app}
+			>
+				<Download class="size-4" />
+				Download .df
 			</Button>
 			<ExportBotButton {app} />
 		</PageHeader>

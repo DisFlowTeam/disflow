@@ -7,6 +7,7 @@ import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import { onMount } from "svelte";
 import BotCard from "$lib/Components/BotCard.svelte";
 import CreateBot from "$lib/Components/Buttons/CreateBot.svelte";
+import UploadBot from "$lib/Components/Buttons/UploadBot.svelte";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
 import { Button } from "$lib/Components/ui/button";
 import Input from "$lib/Components/ui/input/input.svelte";
@@ -121,6 +122,7 @@ async function refreshItems() {
 				</div>
 
 				<div class="flex shrink-0 items-center gap-2">
+					<UploadBot refresh={refreshItems} />
 					<CreateBot refresh={refreshItems} />
 				</div>
 			</div>
