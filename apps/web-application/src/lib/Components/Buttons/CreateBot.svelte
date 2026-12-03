@@ -201,7 +201,13 @@ async function handleCreate() {
 					<Dialog.Close type="button" class={buttonVariants({ variant: 'destructive' })}
 						>Cancel</Dialog.Close
 					>
-					<Button variant="outline" onclick={handleFinalCreate}>Create</Button>
+					<Button
+						variant="outline"
+						disabled={loading || otp.length !== 6}
+						onclick={handleFinalCreate}
+					>
+						Create
+					</Button>
 				</Dialog.Footer>
 			{:else if creationState === 'error'}
 				<Dialog.Header>
