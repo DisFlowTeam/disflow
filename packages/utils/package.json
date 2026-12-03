@@ -9,6 +9,7 @@
 	],
 	"devDependencies": {
 		"@disflow-team/tsconfig": "workspace:^",
+		"fake-indexeddb": "^6.2.8",
 		"happy-dom": "^20.9.0",
 		"litegraph.js": "^0.7.18",
 		"tsup": "^8.5.1",

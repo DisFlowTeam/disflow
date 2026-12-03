@@ -802,6 +802,7 @@ __metadata:
   resolution: "@disflow-team/utils@workspace:packages/utils"
   dependencies:
     "@disflow-team/tsconfig": "workspace:^"
+    fake-indexeddb: "npm:^6.2.8"
     happy-dom: "npm:^20.9.0"
     litegraph.js: "npm:^0.7.18"
     tsup: "npm:^8.5.1"

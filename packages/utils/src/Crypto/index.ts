@@ -1,7 +1,130 @@
 const MASTER_KEY = "MASTER_KEY_ENC";
+const MASTER_KEY_LOCK = "DISFLOW_MASTER_KEY";
+const MASTER_KEY_BACKUP_DB = "disflow-crypto";
+const MASTER_KEY_BACKUP_STORE = "keys";
+const MASTER_KEY_BACKUP_ID = "master-key";
 
 function makeLogMessage(msg: string) {
 	return `[DISFLOW CRYPTO]: ${msg}`;
+}
+
+/**
+ * Serialize master-key creation and reads across tabs when the Web Locks API
+ * is available. The fallback still works, but cannot coordinate separate tabs.
+ */
+async function withMasterKeyLock<T>(callback: () => Promise<T>): Promise<T> {
+	const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+
+	if (!locks) return callback();
+
+	return locks.request(MASTER_KEY_LOCK, callback);
+}
+
+function openMasterKeyBackup(): Promise<IDBDatabase> {
+	return new Promise((resolve, reject) => {
+		const request = indexedDB.open(MASTER_KEY_BACKUP_DB, 1);
+
+		request.onupgradeneeded = () => {
+			const database = request.result;
+
+			if (!database.objectStoreNames.contains(MASTER_KEY_BACKUP_STORE)) {
+				database.createObjectStore(MASTER_KEY_BACKUP_STORE);
+			}
+		};
+
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error);
+	});
+}
+
+async function readMasterKeyBackup(): Promise<string | null> {
+	if (typeof indexedDB === "undefined") return null;
+
+	const database = await openMasterKeyBackup();
+
+	try {
+		return await new Promise<string | null>((resolve, reject) => {
+			const transaction = database.transaction(
+				MASTER_KEY_BACKUP_STORE,
+				"readonly",
+			);
+			const request = transaction
+				.objectStore(MASTER_KEY_BACKUP_STORE)
+				.get(MASTER_KEY_BACKUP_ID);
+
+			request.onsuccess = () =>
+				resolve(typeof request.result === "string" ? request.result : null);
+			request.onerror = () => reject(request.error);
+		});
+	} finally {
+		database.close();
+	}
+}
+
+async function writeMasterKeyBackup(value: string): Promise<void> {
+	if (typeof indexedDB === "undefined") return;
+
+	const database = await openMasterKeyBackup();
+
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const transaction = database.transaction(
+				MASTER_KEY_BACKUP_STORE,
+				"readwrite",
+			);
+
+			transaction.objectStore(MASTER_KEY_BACKUP_STORE).put(
+				value,
+				MASTER_KEY_BACKUP_ID,
+			);
+
+			transaction.oncomplete = () => resolve();
+			transaction.onerror = () => reject(transaction.error);
+			transaction.onabort = () => reject(transaction.error);
+		});
+	} finally {
+		database.close();
+	}
+}
+
+async function readMasterKeyCandidates(): Promise<string[]> {
+	const candidates: string[] = [];
+
+	try {
+		const local = localStorage.getItem(MASTER_KEY);
+		if (local) candidates.push(local);
+	} catch {
+		// localStorage can be unavailable in private or restricted contexts.
+	}
+
+	try {
+		const backup = await readMasterKeyBackup();
+		if (backup) candidates.push(backup);
+	} catch (error) {
+		console.warn(makeLogMessage("Unable to read the master-key backup."), error);
+	}
+
+	return [...new Set(candidates)];
+}
+
+async function writeMasterKeyCandidates(value: string) {
+	let stored = false;
+
+	try {
+		localStorage.setItem(MASTER_KEY, value);
+		stored = true;
+	} catch (error) {
+		console.warn(makeLogMessage("Unable to save the master key locally."), error);
+	}
+
+	try {
+		await writeMasterKeyBackup(value);
+		stored = true;
+	} catch (error) {
+		console.warn(makeLogMessage("Unable to save the master-key backup."), error);
+	}
+
+	if (!stored) throw new Error(makeLogMessage("Unable to save the master key."));
 }
 
 export type EncryptedData = {
@@ -127,7 +250,18 @@ export const Crypto = {
 		combined.set(iv, salt.length);
 		combined.set(enc, iv.length + salt.length);
 
-		return btoa(String.fromCharCode(...combined));
+		// String.fromCharCode(...combined) overflows the call stack for large
+		// secrets, so encode the buffer in chunks.
+		let binary = "";
+		const chunkSize = 0x8000;
+
+		for (let offset = 0; offset < combined.length; offset += chunkSize) {
+			binary += String.fromCharCode(
+				...combined.subarray(offset, offset + chunkSize),
+			);
+		}
+
+		return btoa(binary);
 	},
 
 	/**
@@ -153,57 +287,86 @@ export const Crypto = {
 	},
 
 	/**
+	 * Whether a master key is stored locally or in the IndexedDB backup.
+	 */
+	async hasMasterKey() {
+		return (await readMasterKeyCandidates()).length > 0;
+	},
+
+	/**
 	 * Creates a master key to be used in cryptographic operations
 	 * @param passcode The 6 digit passcode that is used to derive the master key
 	 * @param override Whether to override the existing master key. This will make all encrypted data un-decryptable
 	 * @returns The master key
 	 */
 	async createMasterKey(passcode: string, override = false) {
-		if (passcode.length > 6)
-			throw new Error(makeLogMessage("Passcode must be a 6 digit code."));
+		return withMasterKeyLock(async () => {
+			if (!/^\d{6}$/.test(passcode))
+				throw new Error(makeLogMessage("Passcode must be a 6 digit code."));
 
-		console.log(makeLogMessage("Recieved key creation request."));
-		const master = localStorage.getItem(MASTER_KEY);
+			console.log(makeLogMessage("Recieved key creation request."));
+			const existing = await readMasterKeyCandidates();
 
-		if (master && !override)
-			throw new Error(makeLogMessage("Master key already exists."));
-		if (master && override)
-			console.log(
-				makeLogMessage(
-					"Master key override request recieved. Make sure you backed up all your data.",
-				),
-			);
+			if (existing.length > 0 && !override)
+				throw new Error(makeLogMessage("Master key already exists."));
+			if (existing.length > 0 && override)
+				console.log(
+					makeLogMessage(
+						"Master key override request recieved. Make sure you backed up all your data.",
+					),
+				);
 
-		const salt = crypto.getRandomValues(new Uint8Array(16));
-		const key = await deriveKey(passcode, salt);
+			const salt = crypto.getRandomValues(new Uint8Array(16));
+			const key = await deriveKey(passcode, salt);
 
-		const masterKey = crypto.getRandomValues(new Uint8Array(32));
+			const masterKey = crypto.getRandomValues(new Uint8Array(32));
 
-		const { enc, iv } = await this.encryptData(masterKey, key);
+			const { enc, iv } = await this.encryptData(masterKey, key);
 
-		const pack = this.pack(new Uint8Array(enc), salt, iv);
+			const pack = this.pack(new Uint8Array(enc), salt, iv);
 
-		localStorage.setItem(MASTER_KEY, pack);
+			await writeMasterKeyCandidates(pack);
 
-		return masterKey.buffer;
+			return masterKey.buffer;
+		});
 	},
 
 	/**
-	 * Grab the master key from localStorage
+	 * Grab the master key from localStorage or its IndexedDB backup.
 	 * @param pin The 6 digit PIN used to derive the master key
 	 * @returns The master key if the pin is valid
 	 */
 	async getMasterKey(pin: string) {
-		const master = localStorage.getItem(MASTER_KEY);
+		return withMasterKeyLock(async () => {
+			const candidates = await readMasterKeyCandidates();
 
-		if (!master) throw new Error(makeLogMessage("Create a master key first."));
+			if (candidates.length === 0)
+				throw new Error(makeLogMessage("Create a master key first."));
 
-		const { salt, iv, cipher } = this.unpack(master);
-		const key = await deriveKey(pin, salt);
+			let lastError: unknown;
 
-		const masterDecrypted = await this.decryptData(cipher.buffer, iv, key);
+			for (const candidate of candidates) {
+				try {
+					const { salt, iv, cipher } = this.unpack(candidate);
+					const key = await deriveKey(pin, salt);
+					const masterDecrypted = await this.decryptData(
+						cipher.buffer,
+						iv,
+						key,
+					);
 
-		return masterDecrypted;
+					// Keep both copies in sync so a future eviction of either
+					// storage can still recover the same key.
+					await writeMasterKeyCandidates(candidate);
+
+					return masterDecrypted;
+				} catch (error) {
+					lastError = error;
+				}
+			}
+
+			throw lastError;
+		});
 	},
 } as const;
 
@@ -223,11 +386,22 @@ export const SudoMode = {
 	async enterSudo(pin: string) {
 		if (this.masterKey) throw new Error("Already in sudo mode.");
 		try {
-			const hasMasterKey = localStorage.getItem(MASTER_KEY);
+			const hasMasterKey = await Crypto.hasMasterKey();
 
-			SudoMode.masterKey = hasMasterKey
-				? await Crypto.getMasterKey(pin)
-				: await Crypto.createMasterKey(pin);
+			if (hasMasterKey) {
+				SudoMode.masterKey = await Crypto.getMasterKey(pin);
+			} else {
+				try {
+					SudoMode.masterKey = await Crypto.createMasterKey(pin);
+				} catch (error) {
+					// Another tab may have created the key between the check and
+					// the creation attempt. Re-read it instead of failing.
+					if (!(await Crypto.hasMasterKey())) throw error;
+
+					SudoMode.masterKey = await Crypto.getMasterKey(pin);
+				}
+			}
+
 			return true;
 		} catch {
 			return false; // password incorrect
