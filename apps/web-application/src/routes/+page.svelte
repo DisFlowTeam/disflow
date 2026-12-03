@@ -7,7 +7,6 @@ import MessageSquare from "@lucide/svelte/icons/message-square";
 import Pin from "@lucide/svelte/icons/pin";
 import Plus from "@lucide/svelte/icons/plus";
 import Search from "@lucide/svelte/icons/search";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import Users from "@lucide/svelte/icons/users";
 import { onMount } from "svelte";
 import { resolve } from "$app/paths";
@@ -112,15 +111,8 @@ onMount(() => {
 		class="relative z-10 mx-auto flex min-h-full w-full max-w-7xl flex-col px-4 pt-12 pb-14 sm:px-6 lg:px-8 lg:pt-16"
 	>
 		<header class="mx-auto max-w-3xl text-center">
-			<div
-				class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-white/70 backdrop-blur"
-			>
-				<Sparkles class="size-3.5 text-blue-300" />
-				Visual Discord bot builder
-			</div>
-
 			<h1
-				class="mt-6 text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
+				class="text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
 			>
 				Graph into a
 				<span
