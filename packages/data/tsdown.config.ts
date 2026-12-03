@@ -7,6 +7,7 @@ const DEFAULT_OPTIONS: UserConfig = {
 	outDir: "./dist",
 	deps: {
 		skipNodeModulesBundle: true,
+		neverBundle: ["@disflow-team/utils"],
 	},
 };
 

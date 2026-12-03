@@ -9,13 +9,13 @@
 	},
 	"devDependencies": {
 		"@disflow-team/tsconfig": "workspace:^",
-		"@disflow-team/utils": "workspace:^",
 		"fake-indexeddb": "^6.2.8",
 		"happy-dom": "^20.9.0",
 		"tsdown": "0.21.7",
 		"vitest": "^4.1.6"
 	},
 	"dependencies": {
+		"@disflow-team/utils": "workspace:^",
 		"compress-json": "^3.4.0",
 		"dexie": "^4.4.2"
 	},
