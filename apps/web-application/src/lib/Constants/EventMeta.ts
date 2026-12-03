@@ -81,6 +81,27 @@ export const EVENT_META: Record<
 		description:
 			"Runs when a server's settings, name, icon or other properties change.",
 	},
+	"Scheduled Event Create": {
+		group: "Guilds",
+		description: "Runs when a scheduled event is created in a server.",
+	},
+	"Scheduled Event Update": {
+		group: "Guilds",
+		description:
+			"Runs when a scheduled event's details, status or channel change.",
+	},
+	"Scheduled Event Delete": {
+		group: "Guilds",
+		description: "Runs when a scheduled event is deleted.",
+	},
+	"Scheduled Event User Add": {
+		group: "Guilds",
+		description: "Runs when a user subscribes to a scheduled event.",
+	},
+	"Scheduled Event User Remove": {
+		group: "Guilds",
+		description: "Runs when a user unsubscribes from a scheduled event.",
+	},
 	"Channel Create": {
 		group: "Guilds",
 		description: "Runs when a channel is created in a server.",

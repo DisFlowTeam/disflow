@@ -12,5 +12,7 @@ export * from "./Interaction";
 export * from "./Math";
 export * from "./Members";
 export * from "./Messages";
+export * from "./ScheduledEvents";
 export * from "./Strings";
 export * from "./Variables";
+export * from "./Webhooks";

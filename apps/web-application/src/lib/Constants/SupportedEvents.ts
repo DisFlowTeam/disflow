@@ -11,6 +11,7 @@ import { MEMBER_NODES } from "./OnMember";
 import { MESSAGE_ACTION_NODES, MESSAGE_NODES } from "./OnMessage";
 import { PRESENCE_NODES } from "./OnPresence";
 import { REACTION_NODES } from "./OnReaction";
+import { SCHEDULED_EVENT_NODES } from "./OnScheduledEvent";
 import { TYPING_NODES } from "./OnTyping";
 import { USER_NODES } from "./OnUser";
 import { VOICE_NODES } from "./OnVoice";
@@ -75,6 +76,46 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		root: EventRoots.OnGuildUpdate,
 		nodes: [...DEFAULT_NODES, ...GUILD_NODES],
 		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildUpdate, async (oldGuild, newGuild) => {
+            {{DISFLOW_GENERATED_CODE}}
+        })`,
+	},
+	{
+		name: "Scheduled Event Create",
+		root: EventRoots.OnGuildScheduledEventCreate,
+		nodes: [...DEFAULT_NODES, ...GUILD_NODES, ...SCHEDULED_EVENT_NODES],
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildScheduledEventCreate, async (guildScheduledEvent) => {
+            {{DISFLOW_GENERATED_CODE}}
+        })`,
+	},
+	{
+		name: "Scheduled Event Update",
+		root: EventRoots.OnGuildScheduledEventUpdate,
+		nodes: [...DEFAULT_NODES, ...GUILD_NODES, ...SCHEDULED_EVENT_NODES],
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildScheduledEventUpdate, async (oldGuildScheduledEvent, newGuildScheduledEvent) => {
+            {{DISFLOW_GENERATED_CODE}}
+        })`,
+	},
+	{
+		name: "Scheduled Event Delete",
+		root: EventRoots.OnGuildScheduledEventDelete,
+		nodes: [...DEFAULT_NODES, ...GUILD_NODES, ...SCHEDULED_EVENT_NODES],
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildScheduledEventDelete, async (guildScheduledEvent) => {
+            {{DISFLOW_GENERATED_CODE}}
+        })`,
+	},
+	{
+		name: "Scheduled Event User Add",
+		root: EventRoots.OnGuildScheduledEventUserAdd,
+		nodes: [...DEFAULT_NODES, ...GUILD_NODES, ...SCHEDULED_EVENT_NODES],
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildScheduledEventUserAdd, async (guildScheduledEvent, user) => {
+            {{DISFLOW_GENERATED_CODE}}
+        })`,
+	},
+	{
+		name: "Scheduled Event User Remove",
+		root: EventRoots.OnGuildScheduledEventUserRemove,
+		nodes: [...DEFAULT_NODES, ...GUILD_NODES, ...SCHEDULED_EVENT_NODES],
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildScheduledEventUserRemove, async (guildScheduledEvent, user) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},

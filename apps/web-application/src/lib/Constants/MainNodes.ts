@@ -5,8 +5,10 @@ import * as DatabaseNodes from "../Components/Editor/Nodes/Database";
 import * as DiscordNodes from "../Components/Editor/Nodes/Discord";
 import * as EmbedNodes from "../Components/Editor/Nodes/Embeds";
 import * as MathsNodes from "../Components/Editor/Nodes/Math";
+import * as ScheduledEventNodes from "../Components/Editor/Nodes/ScheduledEvents";
 import * as StringNodes from "../Components/Editor/Nodes/Strings";
 import * as VariableNodes from "../Components/Editor/Nodes/Variables";
+import * as WebhookNodes from "../Components/Editor/Nodes/Webhooks";
 import { toObjectValues } from "./DefaultNodes";
 
 /**
@@ -22,6 +24,8 @@ export const MAIN_NODES = [
 	...toObjectValues(DiscordNodes),
 	...toObjectValues(EmbedNodes),
 	...toObjectValues(MathsNodes),
+	...toObjectValues(ScheduledEventNodes),
 	...toObjectValues(StringNodes),
 	...toObjectValues(VariableNodes),
+	...toObjectValues(WebhookNodes),
 ] as const;

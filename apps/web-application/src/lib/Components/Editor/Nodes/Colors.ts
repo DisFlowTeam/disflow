@@ -24,6 +24,8 @@ export enum NodeCategoryColor {
 	Components = "#0EA5A5",
 	Data = "#7C9E2E",
 	Database = "#9C6644",
+	ScheduledEvents = "#7B61FF",
+	Webhooks = "#DB4E8B",
 }
 
 export enum FlowIOColor {

@@ -9,6 +9,7 @@ import * as EventDataNodes from "../Components/Editor/Nodes/EventData";
 import * as MathsNodes from "../Components/Editor/Nodes/Math";
 import * as StringNodes from "../Components/Editor/Nodes/Strings";
 import * as VariableNodes from "../Components/Editor/Nodes/Variables";
+import * as WebhookNodes from "../Components/Editor/Nodes/Webhooks";
 
 export function toObjectValues<T>(object: Record<string, T>): T[] {
 	return Object.keys(object).map((key) => object[key]);
@@ -26,4 +27,5 @@ export const DEFAULT_NODES = [
 	...toObjectValues(MathsNodes),
 	...toObjectValues(StringNodes),
 	...toObjectValues(VariableNodes),
+	...toObjectValues(WebhookNodes),
 ] as const;

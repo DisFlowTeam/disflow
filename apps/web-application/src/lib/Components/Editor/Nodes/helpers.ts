@@ -1,4 +1,8 @@
-import type { BaseGenerator, BaseNode } from "@disflow-team/code-gen";
+import {
+	type BaseGenerator,
+	type BaseNode,
+	FlowIOTypes,
+} from "@disflow-team/code-gen";
 
 /**
  * Words that cannot be used as a binding name in generated code.
@@ -84,6 +88,28 @@ export function inputOrText(
 ): string {
 	if (node.inputs[inputIndex]?.link != null) {
 		return generator.valueToCode(node, inputIndex);
+	}
+
+	return JSON.stringify(String(node.properties[property] ?? ""));
+}
+
+/**
+ * Resolve a text input as a string expression, falling back to a widget
+ * property when nothing is connected. Non-string inputs are coerced with
+ * `String(...)` so string methods never receive a number or an object.
+ */
+export function inputOrString(
+	generator: BaseGenerator,
+	node: BaseNode,
+	inputIndex: number,
+	property: string,
+): string {
+	if (node.inputs[inputIndex]?.link != null) {
+		const value = generator.valueToCode(node, inputIndex);
+
+		return node.getInputDataType(inputIndex) === FlowIOTypes.String
+			? value
+			: `String(${value})`;
 	}
 
 	return JSON.stringify(String(node.properties[property] ?? ""));
