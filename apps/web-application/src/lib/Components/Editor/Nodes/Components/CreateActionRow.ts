@@ -5,25 +5,54 @@ import {
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
 
+const ROW_TYPES = {
+	Button: 5,
+	Select: 1,
+} as const;
+
 /**
  * Groups components into a discord.js `ActionRowBuilder`.
  *
- * Discord allows up to five components per row, so the node exposes five
- * optional inputs. Connected inputs are added in order.
+ * Button rows accept up to five buttons; select rows accept exactly one select
+ * menu. Switching the type resizes the inputs, disconnecting components that no
+ * longer fit.
  */
 export class CreateActionRow extends BaseNode {
-	static title = "Create Action Row";
+	static title = "Action Row";
 	static category = "Components";
 	static noFlows = true;
 
 	protected onBuild(): void {
 		this.setNodeColor(NodeCategoryColor.Components);
 
-		for (let i = 1; i <= 5; i++) {
-			this.addInput(`Component ${i}`, FlowIOTypes.Any);
+		this.addProperty("type", "Button", FlowIOTypes.String);
+		this.addWidget(
+			"combo",
+			"Type",
+			"Button",
+			(value: string) => {
+				this.properties.type = value;
+				this.syncInputs();
+			},
+			{ property: "type", values: Object.keys(ROW_TYPES) },
+		);
+
+		this.syncInputs();
+		this.addOutput("Row", FlowIOTypes.Object);
+	}
+
+	private syncInputs(): void {
+		const count =
+			ROW_TYPES[this.properties.type as keyof typeof ROW_TYPES] ??
+			ROW_TYPES.Button;
+
+		while (this.inputs.length > count) {
+			this.removeInput(this.inputs.length - 1);
 		}
 
-		this.addOutput("Row", FlowIOTypes.Object);
+		while (this.inputs.length < count) {
+			this.addInput(`Component ${this.inputs.length + 1}`, FlowIOTypes.Any);
+		}
 	}
 
 	nodeToCode(generator: BaseGenerator): string {

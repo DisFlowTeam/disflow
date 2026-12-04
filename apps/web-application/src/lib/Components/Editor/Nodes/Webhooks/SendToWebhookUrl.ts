@@ -4,7 +4,12 @@ import {
 	FlowIOTypes,
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
-import { inputOrString, inputOrTextOrNull } from "../helpers";
+import {
+	inputOrString,
+	inputOrTextOrNull,
+	messageFields,
+	messageInputs,
+} from "../helpers";
 
 /**
  * Sends a message to any webhook URL with `WebhookClient`.
@@ -24,6 +29,8 @@ export class SendToWebhookUrl extends BaseNode {
 		this.addInput("Content", FlowIOTypes.Any);
 		this.addInput("Username", FlowIOTypes.String);
 		this.addInput("Avatar URL", FlowIOTypes.String);
+		this.addInput("Row", FlowIOTypes.Object);
+		this.addInput("Embed", FlowIOTypes.Object);
 
 		this.addProperty("url", "", FlowIOTypes.String);
 		this.addWidget(
@@ -78,11 +85,13 @@ export class SendToWebhookUrl extends BaseNode {
 		}
 
 		const url = inputOrString(generator, this, 1, "url");
-		const content = inputOrString(generator, this, 2, "content");
+		const payload = messageInputs(generator, this, 2, "content", 5, 6);
 		const username = inputOrTextOrNull(generator, this, 3, "username");
 		const avatarUrl = inputOrTextOrNull(generator, this, 4, "avatarUrl");
 
-		const options = [`content: ${content}`];
+		const options = messageFields(payload, {
+			forceContent: !payload.row && !payload.embed,
+		});
 
 		if (username) options.push(`username: ${username}`);
 		if (avatarUrl) options.push(`avatarURL: ${avatarUrl}`);

@@ -116,6 +116,88 @@ export function inputOrString(
 }
 
 /**
+ * Resolve a connected input to its generated expression, or null when the
+ * socket is empty. Useful for optional object inputs such as an action row.
+ */
+export function connectedInput(
+	generator: BaseGenerator,
+	node: BaseNode,
+	inputIndex: number,
+): string | null {
+	return node.inputs[inputIndex]?.link != null
+		? generator.valueToCode(node, inputIndex)
+		: null;
+}
+
+export interface MessagePayloadInputs {
+	content: string;
+	hasContent: boolean;
+	row: string | null;
+	embed: string | null;
+}
+
+/**
+ * Resolve the content, row and embed sockets shared by message send, reply and
+ * edit nodes. The indexes are the litegraph input slots after the implicit
+ * Exec pin.
+ */
+export function messageInputs(
+	generator: BaseGenerator,
+	node: BaseNode,
+	contentIndex: number,
+	contentProperty: string,
+	rowIndex: number,
+	embedIndex: number,
+): MessagePayloadInputs {
+	const hasContent =
+		node.inputs[contentIndex]?.link != null ||
+		String(node.properties[contentProperty] ?? "").trim().length > 0;
+
+	return {
+		content: inputOrString(generator, node, contentIndex, contentProperty),
+		hasContent,
+		row: connectedInput(generator, node, rowIndex),
+		embed: connectedInput(generator, node, embedIndex),
+	};
+}
+
+/**
+ * Build `content`, `embeds` and `components` option fields for a message.
+ * `forceContent` keeps `content: ""` for callers that must always send content,
+ * matching the old single-string behaviour.
+ */
+export function messageFields(
+	payload: MessagePayloadInputs,
+	options: { forceContent?: boolean } = {},
+): string[] {
+	const fields: string[] = [];
+
+	if (payload.hasContent || options.forceContent) {
+		fields.push(`content: ${payload.content}`);
+	}
+
+	if (payload.embed) fields.push(`embeds: [${payload.embed}]`);
+	if (payload.row) fields.push(`components: [${payload.row}]`);
+
+	return fields;
+}
+
+/**
+ * Resolve an embed input, starting a fresh `EmbedBuilder` when nothing is
+ * connected. Lets every embed setter be used on its own or chained.
+ */
+export function embedBase(
+	generator: BaseGenerator,
+	node: BaseNode,
+	inputIndex = 0,
+): string {
+	return (
+		connectedInput(generator, node, inputIndex) ??
+		"new DisFlowDJS.EmbedBuilder()"
+	);
+}
+
+/**
  * Like inputOrText, but returns null when the widget is empty and no input is
  * connected. Useful for optional API arguments such as kick/ban reasons.
  */

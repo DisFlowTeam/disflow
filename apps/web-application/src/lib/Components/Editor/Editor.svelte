@@ -8,7 +8,6 @@ import { type LGraph, LGraphCanvas, LiteGraph } from "litegraph.js";
 import { Button } from "$lib/Components/ui/button";
 import * as Nodes from "./Nodes";
 import { FlowIOColor, NodeCategoryColor } from "./Nodes/Colors";
-import { LEGACY_NODE_TYPES } from "./Nodes/legacy";
 import type { NodeClass } from "./Nodes/types";
 import { editorNotices } from "./notifications";
 import { installRenameAsYouType } from "./renameAsYouType";
@@ -78,12 +77,6 @@ onMount(() => {
 	const registeredTypes = new Set<string>(["Events/Start"]);
 
 	LiteGraph.registerNodeType("Events/Start", OnProgramStartNode);
-
-	// Register old type names first so the canonical name wins `constructor.type`.
-	for (const [type, Node] of LEGACY_NODE_TYPES) {
-		LiteGraph.registerNodeType(type, Node);
-		registeredTypes.add(type);
-	}
 
 	for (const Node of nodes) {
 		const key = Node.buildReferenceName();

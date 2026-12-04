@@ -4,7 +4,7 @@ import {
 	FlowIOTypes,
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
-import { inputOrText } from "../helpers";
+import { messageFields, messageInputs } from "../helpers";
 
 export class EditReply extends BaseNode {
 	static title = "Edit Reply";
@@ -15,6 +15,8 @@ export class EditReply extends BaseNode {
 
 		this.addInput("Interaction", FlowIOTypes.Object);
 		this.addInput("Content", FlowIOTypes.Any);
+		this.addInput("Row", FlowIOTypes.Object);
+		this.addInput("Embed", FlowIOTypes.Object);
 		this.addProperty("content", "", FlowIOTypes.String);
 		this.addWidget(
 			"text",
@@ -31,8 +33,14 @@ export class EditReply extends BaseNode {
 
 	nodeToCode(generator: BaseGenerator): string {
 		const interaction = generator.valueToCode(this, 1);
-		const content = inputOrText(generator, this, 2, "content");
+		const payload = messageInputs(generator, this, 2, "content", 3, 4);
 
-		return `await ${interaction}.editReply(${content});`;
+		if (!payload.row && !payload.embed) {
+			return `await ${interaction}.editReply(${payload.content});`;
+		}
+
+		const fields = messageFields(payload);
+
+		return `await ${interaction}.editReply({ ${fields.join(", ")} });`;
 	}
 }

@@ -111,14 +111,14 @@ reminders.
 
 | Block | What it does |
 | --- | --- |
-| Send Message | Posts a message in a channel |
-| Reply To Message | Replies to an existing message |
-| Edit Message | Changes a message the bot sent |
+| Send Message | Posts a message with an optional embed and action row |
+| Reply To Message | Replies to a message with an optional embed and action row |
+| Edit Message | Changes a message, including its embed and action row |
 | Delete Message | Deletes a message |
 | Add Reaction | Adds an emoji reaction |
 | Remove Reaction | Removes a reaction |
-| Send DM | Sends a direct message to a member |
-| Send File | Uploads a file |
+| Send DM | Sends a direct message with an optional embed and action row |
+| Send File | Uploads a file with an optional embed and action row |
 | Send Typing | Shows “bot is typing…” in a channel |
 | Pin Message | Pins a message |
 | Unpin Message | Unpins a message |
@@ -167,20 +167,24 @@ The **Message** category adds **Message Content** and **Message Author** for mes
 
 | Block | What it does |
 | --- | --- |
-| Create Embed | Starts a rich embed |
-| Add Embed Field | Adds a titled field to an embed |
-| Send Embed | Posts an embed in a channel |
-| Reply With Embed | Replies to a message with an embed |
+| Create Embed | Starts an empty embed builder |
+| Embed Text | Sets the title, description, title URL and colour |
+| Embed Meta | Sets the author, footer and optional timestamp |
+| Embed Media | Sets the thumbnail and large image |
+| Embed Field | Adds a name/value field, optionally inline |
 
 ## Components
 
 | Block | What it does |
 | --- | --- |
-| Create Action Row | Holds buttons or a menu in one row |
+| Action Row | Holds up to five buttons or one select menu in a row |
 | Create Button | Adds a clickable button |
-| Create Select Menu | Adds a dropdown menu |
+| Create Select Menu | Adds a text-option select menu |
+| User Select Menu | Adds a user picker |
+| Role Select Menu | Adds a role picker |
+| Mentionable Select Menu | Adds a user-or-role picker |
+| Channel Select Menu | Adds a channel picker, optionally filtered by channel type |
 | Add Text Input | Adds a field to a pop-up form |
-| Send With Components | Sends a message with buttons or menus attached |
 
 ## Interaction
 
@@ -198,12 +202,12 @@ The **Message** category adds **Message Content** and **Message Author** for mes
 | Get Focused Option | Reads the option being autocompleted |
 | Get Text Input | Reads a field from a pop-up form |
 | Get Selection | Reads a selected menu value |
-| Reply To Interaction | Sends the first response |
+| Reply To Interaction | Sends the first response with an optional embed and action row |
 | Defer Reply | Buys more time before replying |
-| Edit Reply | Changes a response |
+| Edit Reply | Changes a response, including its embed and action row |
 | Delete Reply | Removes a response |
-| Follow Up | Sends another message after replying |
-| Update Interaction | Updates a button or menu interaction |
+| Follow Up | Sends another message with an optional embed and action row |
+| Update Interaction | Updates a button or menu interaction, including its embed and row |
 | Defer Update | Acknowledges without changing the interaction |
 | Show Modal | Opens a pop-up form |
 | Await Button Click | Waits for someone to press a button |

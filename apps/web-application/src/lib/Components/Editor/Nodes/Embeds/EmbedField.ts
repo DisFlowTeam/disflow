@@ -4,14 +4,15 @@ import {
 	FlowIOTypes,
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
-import { inputOrText } from "../helpers";
+import { embedBase, inputOrText } from "../helpers";
 
 /**
- * Adds a field to an embed and returns the same builder so nodes can be
- * chained. Starts a new embed when nothing is connected.
+ * Adds a name/value field to an embed.
+ *
+ * `inline` places the field next to other inline fields on wide screens.
  */
-export class AddEmbedField extends BaseNode {
-	static title = "Add Embed Field";
+export class EmbedField extends BaseNode {
+	static title = "Embed Field";
 	static category = "Embeds";
 	static noFlows = true;
 
@@ -59,10 +60,7 @@ export class AddEmbedField extends BaseNode {
 	}
 
 	nodeToCode(generator: BaseGenerator): string {
-		const embed =
-			this.inputs[0].link == null
-				? "new DisFlowDJS.EmbedBuilder()"
-				: generator.valueToCode(this, 0);
+		const embed = embedBase(generator, this);
 		const name = inputOrText(generator, this, 1, "name");
 		const value = inputOrText(generator, this, 2, "value");
 

@@ -4,7 +4,7 @@ import {
 	FlowIOTypes,
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
-import { inputOrText } from "../helpers";
+import { messageFields, messageInputs } from "../helpers";
 
 export class SendDM extends BaseNode {
 	static title = "Send DM";
@@ -15,6 +15,8 @@ export class SendDM extends BaseNode {
 
 		this.addInput("User", FlowIOTypes.Object);
 		this.addInput("Content", FlowIOTypes.Any);
+		this.addInput("Row", FlowIOTypes.Object);
+		this.addInput("Embed", FlowIOTypes.Object);
 		this.addProperty("content", "", FlowIOTypes.String);
 		this.addWidget(
 			"text",
@@ -31,8 +33,14 @@ export class SendDM extends BaseNode {
 
 	nodeToCode(generator: BaseGenerator): string {
 		const user = generator.valueToCode(this, 1);
-		const content = inputOrText(generator, this, 2, "content");
+		const payload = messageInputs(generator, this, 2, "content", 3, 4);
 
-		return `await ${user}.send(${content});`;
+		if (!payload.row && !payload.embed) {
+			return `await ${user}.send(${payload.content});`;
+		}
+
+		const fields = messageFields(payload);
+
+		return `await ${user}.send({ ${fields.join(", ")} });`;
 	}
 }

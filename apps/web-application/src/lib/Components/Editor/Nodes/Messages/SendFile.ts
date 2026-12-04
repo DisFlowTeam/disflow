@@ -4,7 +4,7 @@ import {
 	FlowIOTypes,
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
-import { inputOrText, jsonOrNull } from "../helpers";
+import { jsonOrNull, messageFields, messageInputs } from "../helpers";
 
 /**
  * Sends a local file or URL as an attachment.
@@ -20,6 +20,8 @@ export class SendFile extends BaseNode {
 
 		this.addInput("Channel", FlowIOTypes.Object);
 		this.addInput("Content", FlowIOTypes.Any);
+		this.addInput("Row", FlowIOTypes.Object);
+		this.addInput("Embed", FlowIOTypes.Object);
 
 		this.addProperty("content", "", FlowIOTypes.String);
 		this.addWidget(
@@ -46,17 +48,12 @@ export class SendFile extends BaseNode {
 
 	nodeToCode(generator: BaseGenerator): string {
 		const channel = generator.valueToCode(this, 1);
+		const payload = messageInputs(generator, this, 2, "content", 3, 4);
 		const file = jsonOrNull(this.properties.file) ?? '"./file.png"';
-		const hasContent =
-			this.inputs[2].link != null ||
-			String(this.properties.content ?? "").trim().length > 0;
+		const fields = messageFields(payload);
 
-		if (!hasContent) {
-			return `await ${channel}.send({ files: [${file}] });`;
-		}
+		fields.push(`files: [${file}]`);
 
-		const content = inputOrText(generator, this, 2, "content");
-
-		return `await ${channel}.send({ content: ${content}, files: [${file}] });`;
+		return `await ${channel}.send({ ${fields.join(", ")} });`;
 	}
 }

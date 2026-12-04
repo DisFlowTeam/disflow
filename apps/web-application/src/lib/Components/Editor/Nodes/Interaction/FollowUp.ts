@@ -4,7 +4,7 @@ import {
 	FlowIOTypes,
 } from "@disflow-team/code-gen";
 import { NodeCategoryColor } from "../Colors";
-import { inputOrText } from "../helpers";
+import { messageFields, messageInputs } from "../helpers";
 
 export class FollowUp extends BaseNode {
 	static title = "Follow Up";
@@ -15,6 +15,8 @@ export class FollowUp extends BaseNode {
 
 		this.addInput("Interaction", FlowIOTypes.Object);
 		this.addInput("Content", FlowIOTypes.Any);
+		this.addInput("Row", FlowIOTypes.Object);
+		this.addInput("Embed", FlowIOTypes.Object);
 		this.addProperty("content", "", FlowIOTypes.String);
 		this.addWidget(
 			"text",
@@ -44,12 +46,20 @@ export class FollowUp extends BaseNode {
 
 	nodeToCode(generator: BaseGenerator): string {
 		const interaction = generator.valueToCode(this, 1);
-		const content = inputOrText(generator, this, 2, "content");
+		const payload = messageInputs(generator, this, 2, "content", 3, 4);
+		const hasExtras = Boolean(payload.row || payload.embed);
 
 		if (this.properties.ephemeral) {
-			return `await ${interaction}.followUp({ content: ${content}, flags: DisFlowDJS.MessageFlags.Ephemeral });`;
+			const fields = messageFields(payload, { forceContent: !hasExtras });
+			fields.push("flags: DisFlowDJS.MessageFlags.Ephemeral");
+
+			return `await ${interaction}.followUp({ ${fields.join(", ")} });`;
 		}
 
-		return `await ${interaction}.followUp(${content});`;
+		if (!hasExtras) return `await ${interaction}.followUp(${payload.content});`;
+
+		const fields = messageFields(payload);
+
+		return `await ${interaction}.followUp({ ${fields.join(", ")} });`;
 	}
 }

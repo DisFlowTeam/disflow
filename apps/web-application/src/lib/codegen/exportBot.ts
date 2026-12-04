@@ -8,7 +8,6 @@ import type { Application, CommandOption } from "@disflow-team/local-data";
 import { LGraph, LiteGraph } from "litegraph.js";
 import * as Nodes from "$lib/Components/Editor/Nodes";
 import { OnCommand } from "$lib/Components/Editor/Nodes/Events";
-import { LEGACY_NODE_TYPES } from "$lib/Components/Editor/Nodes/legacy";
 import { resolveReadme } from "$lib/Constants/Readme";
 import {
 	SUPPORTED_EVENTS,
@@ -30,11 +29,6 @@ const ALL_NODES = [OnProgramStartNode, ...Object.values(Nodes)];
 function registerLiteGraphNodes() {
 	LiteGraph.clearRegisteredTypes();
 	LiteGraph.registerNodeType("Events/Start", OnProgramStartNode);
-
-	// Old type names first, so the canonical name wins `constructor.type`.
-	for (const [type, Node] of LEGACY_NODE_TYPES) {
-		LiteGraph.registerNodeType(type, Node);
-	}
 
 	for (const Node of Object.values(Nodes)) {
 		LiteGraph.registerNodeType(Node.buildReferenceName(), Node);
