@@ -6,14 +6,17 @@ import { onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import Editor from "$lib/Components/Editor/Editor.svelte";
+import type { NodeClass } from "$lib/Components/Editor/Nodes/types";
 import { Button } from "$lib/Components/ui/button";
 import { MAIN_NODES } from "$lib/Constants/MainNodes";
 import { graphHasRoot } from "$lib/codegen/graph";
+import { loadEmbedPresetNodes } from "$lib/embeds/editorNodes";
 
 const id = $derived(page.params.id ?? "");
 
 let app = $state<Application | null>(null);
 let initialLoad = $state<ReturnType<LGraph["serialize"]> | undefined>(undefined);
+let presetNodes = $state<NodeClass[]>([]);
 let loading = $state(true);
 let loadError = $state<string | null>(null);
 let savedAt = $state<Date | null>(null);
@@ -40,6 +43,7 @@ async function load() {
 		initialLoad = hasStoredGraph
 			? (data as ReturnType<LGraph["serialize"]>)
 			: undefined;
+		presetNodes = await loadEmbedPresetNodes(found, data);
 	} catch (cause) {
 		loadError =
 			cause instanceof Error ? cause.message : "Unable to load the main file.";
@@ -111,7 +115,7 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 		</div>
 	{:else}
 		<div class="min-h-0 flex-1">
-			<Editor nodes={[...MAIN_NODES]} {initialLoad} onSave={save} />
+			<Editor nodes={[...MAIN_NODES, ...presetNodes]} {initialLoad} onSave={save} />
 		</div>
 	{/if}
 </div>

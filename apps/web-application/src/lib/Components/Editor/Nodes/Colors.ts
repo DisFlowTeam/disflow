@@ -21,6 +21,7 @@ export enum NodeCategoryColor {
 	Members = "#3BA55D",
 	Channels = "#4E8FE0",
 	Embeds = "#A855F7",
+	EmbedPresets = "#C084FC",
 	Components = "#0EA5A5",
 	Data = "#7C9E2E",
 	Database = "#9C6644",

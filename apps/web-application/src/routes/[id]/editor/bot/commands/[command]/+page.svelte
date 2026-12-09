@@ -7,9 +7,11 @@ import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import Editor from "$lib/Components/Editor/Editor.svelte";
 import { OnCommand } from "$lib/Components/Editor/Nodes/Events";
+import type { NodeClass } from "$lib/Components/Editor/Nodes/types";
 import { Button } from "$lib/Components/ui/button";
 import { COMMAND_NODES } from "$lib/Constants/OnCommand";
 import { graphHasRoot } from "$lib/codegen/graph";
+import { loadEmbedPresetNodes } from "$lib/embeds/editorNodes";
 
 type CommandSummary = {
 	name: string;
@@ -34,6 +36,7 @@ const commandName = $derived(safeDecode(page.params.command));
 let app = $state<Application | null>(null);
 let command = $state<CommandSummary | null>(null);
 let initialLoad = $state<ReturnType<LGraph["serialize"]> | undefined>(undefined);
+let presetNodes = $state<NodeClass[]>([]);
 let loading = $state(true);
 let loadError = $state<string | null>(null);
 let savedAt = $state<Date | null>(null);
@@ -63,6 +66,7 @@ async function load() {
 		initialLoad = graphHasRoot(data, "Events/On Command")
 			? (data as ReturnType<LGraph["serialize"]>)
 			: undefined;
+		presetNodes = await loadEmbedPresetNodes(found, data);
 	} catch (cause) {
 		loadError =
 			cause instanceof Error ? cause.message : "Unable to load this command.";
@@ -155,7 +159,7 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 	{:else}
 		<div class="min-h-0 flex-1">
 			<Editor
-				nodes={[...COMMAND_NODES]}
+				nodes={[...COMMAND_NODES, ...presetNodes]}
 				root={OnCommand}
 				{initialLoad}
 				onSave={save}

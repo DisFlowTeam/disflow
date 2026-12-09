@@ -30,6 +30,7 @@ export interface ApplicationSchema {
     events: string[]; // names of enabled Discord events
     eventData: Map<string, Compressed>; // serialized graph per event handler
     readme?: string; // custom README.md; empty/undefined uses the default
+    embeds: Map<string, EmbedPreset>; // reusable embeds authored in the Embed Maker
     environment: {
         variables: Map<string, string>;
     },
@@ -46,7 +47,7 @@ export interface ApplicationSchema {
 Applications can be managed via the `appManager` property of the return type of `createSingleton`. This instance has the following methods.
 
 ```ts
-export type ApplicationCreationOptions = Omit<ApplicationSchema, "commands" | "events" | "eventData" | "readme" | "environment" | "data" | "lastModified">;
+export type ApplicationCreationOptions = Omit<ApplicationSchema, "commands" | "events" | "eventData" | "readme" | "embeds" | "environment" | "data" | "lastModified">;
 
 class ApplicationManager {
     create(option: ApplicationCreationOptions): Promise<Application>;
@@ -74,7 +75,7 @@ const stored = await Application.deserialize(snapshot, true);
 
 Because secrets are omitted, a deserialized application has an empty token and no
 environment variables. Enter sudo mode and set them again before exporting or
-running the bot.
+running the bot. Embed presets are included in snapshots.
 
 # Main file graph
 
@@ -144,6 +145,39 @@ Discord structure rules are enforced by the UI/validator:
 - subcommands can only contain simple arguments
 - groups are top-level only
 - every level supports at most 25 options
+
+# Embed presets
+
+Embeds authored in the Embed Maker are stored in `ApplicationSchema.embeds`, keyed by a stable preset
+id. Preset names are unique per application (case-insensitive), while the id is what graphs
+reference, so renaming a preset does not break saved graphs.
+
+```ts
+interface EmbedPreset {
+    id: string;
+    name: string;
+    color?: string;
+    title?: string;
+    titleUrl?: string;
+    description?: string;
+    author?: { name: string; iconUrl?: string; url?: string };
+    footer?: { text: string; iconUrl?: string };
+    timestamp?: boolean;
+    thumbnail?: string;
+    image?: string;
+    fields: { name: string; value: string; inline: boolean }[];
+    updatedAt: number;
+}
+
+await app.bulkGetEmbeds(); // EmbedPreset[]
+await app.getEmbed(id); // EmbedPreset | undefined
+await app.createEmbed({ name: "Welcome", fields: [] }); // preset with a generated id
+await app.updateEmbed(id, { title: "Hello" }); // merges and bumps updatedAt
+await app.deleteEmbed(id); // boolean
+```
+
+Writes are serialized with the `EMBEDS` lock. `serialize()` includes all presets and
+`Application.deserialize()` restores them, so snapshots round-trip the Embed Maker library.
 
 # Developing DisFlow data - Rulesets
 

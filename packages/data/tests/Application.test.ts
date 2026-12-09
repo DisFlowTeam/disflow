@@ -1,5 +1,5 @@
 import { compress } from "compress-json";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	Application,
 	type ApplicationSchema,
@@ -36,6 +36,19 @@ function makeSchema(
 		events: ["Message", "Guild Create"],
 		eventData: new Map([["Message", compress({ nodes: [{ id: 3 }] })]]),
 		readme: "# Test Bot",
+		embeds: new Map([
+			[
+				"embed-welcome",
+				{
+					id: "embed-welcome",
+					name: "Welcome",
+					color: "#5865F2",
+					title: "Welcome {{{user}}}",
+					fields: [{ name: "Level", value: "{{{level}}}", inline: true }],
+					updatedAt: 1_700_000_000_000,
+				},
+			],
+		]),
 		environment: {
 			variables: new Map([
 				["SECRET_TOKEN", "encrypted-secret-value"],
@@ -77,6 +90,8 @@ describe("Application.serialize", () => {
 		expect(snapshot.commands[0].name).toBe("ping");
 		expect(snapshot.events).toEqual(["Message", "Guild Create"]);
 		expect(snapshot.eventData).toHaveProperty("Message");
+		expect(snapshot.embeds).toHaveProperty("embed-welcome");
+		expect(snapshot.embeds["embed-welcome"].title).toBe("Welcome {{{user}}}");
 	});
 });
 
@@ -123,6 +138,14 @@ describe("Application.deserialize", () => {
 		expect(restored.schema.eventData.get("Message")).toEqual(
 			original.schema.eventData.get("Message"),
 		);
+
+		expect(restored.schema.embeds).toBeInstanceOf(Map);
+		expect(restored.schema.embeds.get("embed-welcome")).toMatchObject({
+			id: "embed-welcome",
+			name: "Welcome",
+			title: "Welcome {{{user}}}",
+			fields: [{ name: "Level", value: "{{{level}}}", inline: true }],
+		});
 	});
 
 	it("ignores tokens and encrypted variables in the payload", async () => {
@@ -152,6 +175,7 @@ describe("Application.deserialize", () => {
 		expect(restored.schema.commands.size).toBe(0);
 		expect(restored.schema.events).toEqual([]);
 		expect(restored.schema.eventData.size).toBe(0);
+		expect(restored.schema.embeds.size).toBe(0);
 		expect(restored.schema.environment.variables.size).toBe(0);
 		expect(restored.schema.data).toEqual(compress({}));
 		expect(restored.schema.token).toBe("");
@@ -180,5 +204,105 @@ describe("Application.deserialize", () => {
 		expect(stored?.schema.events).toEqual(["Message", "Guild Create"]);
 
 		await expect(Application.deserialize(payload, true)).rejects.toThrow();
+	});
+
+	it("drops malformed presets when deserializing", async () => {
+		const payload = {
+			...new Application(makeSchema()).serialize(),
+			embeds: {
+				good: { id: "good", name: "Good", fields: [] },
+				missingName: { id: "missingName" },
+				notAnObject: "nope",
+			},
+		};
+
+		const restored = await Application.deserialize(payload);
+
+		expect([...restored.schema.embeds.keys()]).toEqual(["good"]);
+		expect(restored.schema.embeds.get("good")?.name).toBe("Good");
+	});
+});
+
+describe("embed presets", () => {
+	beforeEach(async () => {
+		await createSingleton().applications.clear();
+	});
+
+	async function storedApplication() {
+		const app = new Application(makeSchema());
+		await createSingleton().applications.add(app.schema);
+		return app;
+	}
+
+	it("creates, updates and deletes presets", async () => {
+		const app = await storedApplication();
+
+		const created = await app.createEmbed({
+			name: "Rules",
+			description: "Read the rules",
+			fields: [{ name: "Rule 1", value: "Be kind", inline: false }],
+		});
+
+		expect(created.id).toBeTruthy();
+		expect(created.updatedAt).toBeGreaterThan(0);
+		expect(created.fields).toEqual([
+			{ name: "Rule 1", value: "Be kind", inline: false },
+		]);
+
+		const clock = vi
+			.spyOn(Date, "now")
+			.mockReturnValue(created.updatedAt + 5_000);
+		const updated = await app.updateEmbed(created.id, {
+			name: "Server rules",
+			timestamp: true,
+		});
+		clock.mockRestore();
+
+		expect(updated.updatedAt).toBe(created.updatedAt + 5_000);
+		expect(updated.name).toBe("Server rules");
+		expect(updated.timestamp).toBe(true);
+		expect(updated.description).toBe("Read the rules");
+
+		const reloaded = await createSingleton().appManager.get(app.id);
+		const presets = await reloaded?.bulkGetEmbeds();
+
+		expect(presets?.find((preset) => preset.id === created.id)?.name).toBe(
+			"Server rules",
+		);
+
+		expect(await app.deleteEmbed(created.id)).toBe(true);
+		expect(await app.getEmbed(created.id)).toBeUndefined();
+		expect(await app.deleteEmbed(created.id)).toBe(false);
+	});
+
+	it("rejects duplicate preset names case-insensitively", async () => {
+		const app = await storedApplication();
+
+		await expect(
+			app.createEmbed({ name: " welcome ", fields: [] }),
+		).rejects.toThrow('An embed preset named "welcome" already exists.');
+
+		const rules = await app.createEmbed({ name: "Rules", fields: [] });
+
+		await expect(
+			app.updateEmbed(rules.id, { name: "WELCOME" }),
+		).rejects.toThrow("already exists");
+	});
+
+	it("keeps names unique to the application only", async () => {
+		const first = await storedApplication();
+		const other = new Application(
+			makeSchema({
+				id: "223456789012345678",
+				name: "Other Bot",
+				embeds: new Map(),
+			}),
+		);
+		await createSingleton().applications.add(other.schema);
+
+		await first.createEmbed({ name: "Shared", fields: [] });
+		await expect(
+			other.createEmbed({ name: "Shared", fields: [] }),
+		).resolves.toBeDefined();
 	});
 });

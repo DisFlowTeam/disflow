@@ -7,12 +7,15 @@ import {
 import type { Application, CommandOption } from "@disflow-team/local-data";
 import { LGraph, LiteGraph } from "litegraph.js";
 import * as Nodes from "$lib/Components/Editor/Nodes";
+import { createEmbedPresetNode } from "$lib/Components/Editor/Nodes/Embeds/presetNode";
 import { OnCommand } from "$lib/Components/Editor/Nodes/Events";
+import type { NodeClass } from "$lib/Components/Editor/Nodes/types";
 import { resolveReadme } from "$lib/Constants/Readme";
 import {
 	SUPPORTED_EVENTS,
 	type SupportedEvent,
 } from "$lib/Constants/SupportedEvents";
+import { referencedEmbedPresetIds } from "$lib/embeds/graph";
 
 const IMPORT_START =
 	"// ------------ START DISFLOW IMPORT STATEMENTS ------------";
@@ -24,25 +27,51 @@ export interface GeneratedBotProject {
 	commandCount: number;
 }
 
-const ALL_NODES = [OnProgramStartNode, ...Object.values(Nodes)];
+const STATIC_NODES: NodeClass[] = [OnProgramStartNode, ...Object.values(Nodes)];
 
-function registerLiteGraphNodes() {
+function registerLiteGraphNodes(presetNodes: NodeClass[]) {
 	LiteGraph.clearRegisteredTypes();
 	LiteGraph.registerNodeType("Events/Start", OnProgramStartNode);
 
-	for (const Node of Object.values(Nodes)) {
-		LiteGraph.registerNodeType(Node.buildReferenceName(), Node);
+	const registered = new Set<string>(["Events/Start"]);
+
+	for (const Node of [...Object.values(Nodes), ...presetNodes]) {
+		const key = Node.buildReferenceName();
+		if (registered.has(key)) continue;
+
+		LiteGraph.registerNodeType(key, Node);
+		registered.add(key);
 	}
 }
 
-function createEngine() {
+function createEngine(nodes: NodeClass[]) {
 	const engine = new JavaScriptGenerator();
 
-	for (const Node of ALL_NODES) {
+	for (const Node of nodes) {
 		Node.forEngine(engine);
 	}
 
 	return engine;
+}
+
+/**
+ * Fail before a broken graph can reach the generator, where an unregistered
+ * node would otherwise surface as a much less helpful litegraph error.
+ */
+function assertEmbedPresetsExist(
+	data: unknown,
+	label: string,
+	available: Set<string>,
+) {
+	const missing = referencedEmbedPresetIds(data).filter(
+		(id) => !available.has(id),
+	);
+
+	if (missing.length === 0) return;
+
+	throw new Error(
+		`${label} uses embed presets that no longer exist: ${missing.join(", ")}. Recreate them in the Embed Maker or remove those nodes.`,
+	);
 }
 
 function extractImports(code: string) {
@@ -312,7 +341,12 @@ export const DISFLOW_LOGO = `${[
 export async function generateBotProject(
 	app: Application,
 ): Promise<GeneratedBotProject> {
-	registerLiteGraphNodes();
+	const embeds = await app.bulkGetEmbeds();
+	const presetNodes = embeds.map(createEmbedPresetNode);
+	const presetIds = new Set(embeds.map((preset) => preset.id));
+	const engineNodes = [...STATIC_NODES, ...presetNodes];
+
+	registerLiteGraphNodes(presetNodes);
 
 	const files: Record<string, string> = {};
 	const enabledEvents = new Set(app.schema.events);
@@ -329,6 +363,8 @@ export async function generateBotProject(
 	let mainInitialisers = "";
 	let mainCode = "";
 	const mainData = await app.getMainGraph();
+
+	assertEmbedPresetsExist(mainData, "The saved main file", presetIds);
 
 	if (graphHasNodes(mainData)) {
 		const graph = new LGraph();
@@ -352,7 +388,7 @@ export async function generateBotProject(
 			);
 		}
 
-		const engine = createEngine();
+		const engine = createEngine(engineNodes);
 		let result: ReturnType<JavaScriptGenerator["graphToCode"]>;
 
 		try {
@@ -399,6 +435,12 @@ export async function generateBotProject(
 		const data = await app.getEventGraph(event.name);
 		if (!data) continue;
 
+		assertEmbedPresetsExist(
+			data,
+			`The saved graph for "${event.name}"`,
+			presetIds,
+		);
+
 		const graph = new LGraph();
 		graph.configure(data as Parameters<LGraph["configure"]>[0], false);
 
@@ -411,7 +453,7 @@ export async function generateBotProject(
 			);
 		}
 
-		const engine = createEngine();
+		const engine = createEngine(engineNodes);
 		let result: ReturnType<JavaScriptGenerator["graphToCode"]>;
 
 		try {
@@ -453,6 +495,12 @@ export async function generateBotProject(
 		const data = await app.getCommandGraph(command.name);
 		if (!graphHasNodes(data)) continue;
 
+		assertEmbedPresetsExist(
+			data,
+			`The saved graph for "/${command.name}"`,
+			presetIds,
+		);
+
 		const graph = new LGraph();
 		graph.configure(data as Parameters<LGraph["configure"]>[0], false);
 
@@ -465,7 +513,7 @@ export async function generateBotProject(
 			);
 		}
 
-		const engine = createEngine();
+		const engine = createEngine(engineNodes);
 		let result: ReturnType<JavaScriptGenerator["graphToCode"]>;
 
 		try {

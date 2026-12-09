@@ -81,11 +81,149 @@ export interface CommandOption {
 	options?: CommandOption[];
 }
 
+export interface EmbedPresetField {
+	name: string;
+	value: string;
+	inline: boolean;
+}
+
+export interface EmbedPresetAuthor {
+	name: string;
+	iconUrl?: string;
+	url?: string;
+}
+
+export interface EmbedPresetFooter {
+	text: string;
+	iconUrl?: string;
+}
+
+export interface EmbedPreset {
+	id: string;
+	name: string;
+	color?: string;
+	title?: string;
+	titleUrl?: string;
+	description?: string;
+	author?: EmbedPresetAuthor;
+	footer?: EmbedPresetFooter;
+	timestamp?: boolean;
+	thumbnail?: string;
+	image?: string;
+	fields: EmbedPresetField[];
+	updatedAt: number;
+}
+
+export type EmbedPresetInput = Omit<EmbedPreset, "id" | "updatedAt">;
+
+export type EmbedPresetPatch = Partial<Omit<EmbedPreset, "id" | "updatedAt">>;
+
 function normalizeCommandOptions(options: CommandOption[]) {
 	for (const option of options) {
 		if (option.type === "subcommand" || option.type === "subcommand_group") {
 			option.options ??= [];
 			normalizeCommandOptions(option.options);
+		}
+	}
+}
+
+function readString(value: unknown): string | undefined {
+	return typeof value === "string" ? value : undefined;
+}
+
+function normalizeEmbedPreset(
+	raw: unknown,
+	fallbackId = "",
+): EmbedPreset | undefined {
+	if (!raw || typeof raw !== "object") return undefined;
+
+	const value = raw as Partial<EmbedPreset>;
+	const id = readString(value.id)?.trim() || fallbackId;
+	const name = readString(value.name)?.trim();
+
+	if (!id || !name) return undefined;
+
+	const fields: EmbedPresetField[] = Array.isArray(value.fields)
+		? value.fields
+				.filter(
+					(field): field is EmbedPresetField =>
+						!!field && typeof field === "object",
+				)
+				.map((field) => ({
+					name: readString(field.name) ?? "",
+					value: readString(field.value) ?? "",
+					inline: field.inline === true,
+				}))
+		: [];
+
+	const author =
+		value.author &&
+		typeof value.author === "object" &&
+		typeof value.author.name === "string"
+			? {
+					name: value.author.name,
+					iconUrl: readString(value.author.iconUrl),
+					url: readString(value.author.url),
+				}
+			: undefined;
+
+	const footer =
+		value.footer &&
+		typeof value.footer === "object" &&
+		typeof value.footer.text === "string"
+			? {
+					text: value.footer.text,
+					iconUrl: readString(value.footer.iconUrl),
+				}
+			: undefined;
+
+	return {
+		id,
+		name,
+		color: readString(value.color),
+		title: readString(value.title),
+		titleUrl: readString(value.titleUrl),
+		description: readString(value.description),
+		author,
+		footer,
+		timestamp: value.timestamp === true,
+		thumbnail: readString(value.thumbnail),
+		image: readString(value.image),
+		fields,
+		updatedAt:
+			typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt)
+				? value.updatedAt
+				: Date.now(),
+	};
+}
+
+function normalizeEmbeds(
+	embeds: Map<string, EmbedPreset> | undefined,
+): Map<string, EmbedPreset> {
+	const result = new Map<string, EmbedPreset>();
+
+	if (!embeds) return result;
+
+	for (const [key, raw] of embeds) {
+		const preset = normalizeEmbedPreset(raw, key);
+		if (preset) result.set(preset.id, preset);
+	}
+
+	return result;
+}
+
+function assertUniqueEmbedName(
+	embeds: Map<string, EmbedPreset>,
+	name: string,
+	exceptId?: string,
+) {
+	const target = name.trim().toLocaleLowerCase();
+
+	for (const preset of embeds.values()) {
+		if (preset.id === exceptId) continue;
+
+		if (preset.name.trim().toLocaleLowerCase() === target) {
+			throw new Error(`An embed preset named "${name}" already exists.`);
 		}
 	}
 }
@@ -121,6 +259,10 @@ export interface ApplicationSchema {
 	 * means the default DisFlow README is used.
 	 */
 	readme?: string;
+	/**
+	 * Reusable Discord embeds authored in the Embed Maker, keyed by preset id.
+	 */
+	embeds: Map<string, EmbedPreset>;
 	environment: {
 		variables: Map<string, string>; // must be an encrypted string
 	};
@@ -134,6 +276,7 @@ export type ApplicationCreationOptions = Omit<
 	| "events"
 	| "eventData"
 	| "readme"
+	| "embeds"
 	| "environment"
 	| "data"
 	| "lastModified"
@@ -149,6 +292,7 @@ export interface SerializedApplication extends Record<string, unknown> {
 	events: string[];
 	eventData: Record<string, Compressed>;
 	readme?: string;
+	embeds: Record<string, EmbedPreset>;
 	lastModified: string;
 }
 
@@ -156,6 +300,7 @@ const LOCKS = {
 	COMMAND_PROCESSING: "COMMAND",
 	ENV: "ENV_VAR",
 	EVENT_DATA: "EVENT_DATA",
+	EMBEDS: "EMBEDS",
 	MAIN_DATA: "MAIN_DATA",
 	README: "README",
 } as const;
@@ -173,6 +318,9 @@ export class Application {
 		// Applications created before event support do not have these fields.
 		this.schema.events ??= [];
 		this.schema.eventData ??= new Map();
+
+		// Applications created before embed presets existed do not have them.
+		this.schema.embeds = normalizeEmbeds(this.schema.embeds);
 
 		// Commands created before option support do not have this field.
 		for (const command of this.schema.commands.values()) {
@@ -201,6 +349,7 @@ export class Application {
 			commands: new Map(),
 			events: [],
 			eventData: new Map(),
+			embeds: new Map(),
 			environment: {
 				variables: new Map(),
 			},
@@ -235,6 +384,7 @@ export class Application {
 			events: [...this.schema.events],
 			eventData: Object.fromEntries(this.schema.eventData),
 			readme: this.schema.readme,
+			embeds: Object.fromEntries(this.schema.embeds),
 			lastModified: this.schema.lastModified.toISOString(),
 		};
 	}
@@ -272,6 +422,16 @@ export class Application {
 			}
 		}
 
+		const embeds = new Map<string, EmbedPreset>();
+		if (payload.embeds && typeof payload.embeds === "object") {
+			for (const [id, raw] of Object.entries(
+				payload.embeds as Record<string, unknown>,
+			)) {
+				const preset = normalizeEmbedPreset(raw, id);
+				if (preset) embeds.set(preset.id, preset);
+			}
+		}
+
 		const lastModified = new Date(
 			typeof payload.lastModified === "string"
 				? payload.lastModified
@@ -298,6 +458,7 @@ export class Application {
 				: [],
 			eventData,
 			readme: typeof payload.readme === "string" ? payload.readme : undefined,
+			embeds,
 			environment: {
 				variables: new Map(),
 			},
@@ -346,6 +507,7 @@ export class Application {
 		// Normalize rows created before these fields existed.
 		appData.events ??= [];
 		appData.eventData ??= new Map();
+		appData.embeds = normalizeEmbeds(appData.embeds);
 
 		for (const command of appData.commands.values()) {
 			command.options ??= [];
@@ -625,6 +787,96 @@ export class Application {
 				eventData,
 			});
 			this.schema.eventData = eventData;
+		});
+	}
+
+	// Embed presets
+	async bulkGetEmbeds() {
+		const appData = await this.#grabAppDataOrThrow();
+
+		return [...appData.embeds.values()];
+	}
+
+	async getEmbed(id: string) {
+		const appData = await this.#grabAppDataOrThrow();
+
+		return appData.embeds.get(id);
+	}
+
+	async createEmbed(input: EmbedPresetInput) {
+		return navigator.locks.request(LOCKS.EMBEDS, async () => {
+			const appData = await this.#grabAppDataOrThrow();
+			const embeds = appData.embeds;
+			const name = input.name.trim();
+
+			if (!name) throw new Error("An embed preset needs a name.");
+
+			assertUniqueEmbedName(embeds, name);
+
+			const preset = normalizeEmbedPreset({
+				...input,
+				id: crypto.randomUUID(),
+				name,
+			});
+
+			if (!preset) throw new Error("Unable to create this embed preset.");
+
+			embeds.set(preset.id, preset);
+
+			await this.db.applications.update(this.id, { embeds });
+			this.schema.embeds = embeds;
+
+			return preset;
+		});
+	}
+
+	async updateEmbed(id: string, patch: EmbedPresetPatch) {
+		return navigator.locks.request(LOCKS.EMBEDS, async () => {
+			const appData = await this.#grabAppDataOrThrow();
+			const current = appData.embeds.get(id);
+
+			if (!current) throw new Error("That embed preset does not exist.");
+
+			const name = (patch.name ?? current.name).trim();
+
+			if (!name) throw new Error("An embed preset needs a name.");
+
+			assertUniqueEmbedName(appData.embeds, name, id);
+
+			const preset = normalizeEmbedPreset({
+				...current,
+				...patch,
+				id,
+				name,
+				updatedAt: Date.now(),
+			});
+
+			if (!preset) throw new Error("Unable to update this embed preset.");
+
+			appData.embeds.set(id, preset);
+
+			await this.db.applications.update(this.id, {
+				embeds: appData.embeds,
+			});
+			this.schema.embeds = appData.embeds;
+
+			return preset;
+		});
+	}
+
+	async deleteEmbed(id: string) {
+		return navigator.locks.request(LOCKS.EMBEDS, async () => {
+			const appData = await this.#grabAppDataOrThrow();
+			const deleted = appData.embeds.delete(id);
+
+			if (deleted) {
+				await this.db.applications.update(this.id, {
+					embeds: appData.embeds,
+				});
+				this.schema.embeds = appData.embeds;
+			}
+
+			return deleted;
 		});
 	}
 

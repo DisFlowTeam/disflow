@@ -6,12 +6,14 @@ import { onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import Editor from "$lib/Components/Editor/Editor.svelte";
+import type { NodeClass } from "$lib/Components/Editor/Nodes/types";
 import { Button } from "$lib/Components/ui/button";
 import {
 	PORTAL_INTENT_LABELS,
 	SUPPORTED_EVENTS,
 } from "$lib/Constants/SupportedEvents";
 import { graphHasRoot } from "$lib/codegen/graph";
+import { loadEmbedPresetNodes } from "$lib/embeds/editorNodes";
 
 function safeDecode(value: string | undefined) {
 	if (!value) return "";
@@ -31,6 +33,7 @@ const event = $derived(
 
 let app = $state<Application | null>(null);
 let initialLoad = $state<ReturnType<LGraph["serialize"]> | undefined>(undefined);
+let presetNodes = $state<NodeClass[]>([]);
 let loading = $state(true);
 let loadError = $state<string | null>(null);
 let savedAt = $state<Date | null>(null);
@@ -55,6 +58,7 @@ async function load() {
 		initialLoad = graphHasRoot(data, event.root.buildReferenceName())
 			? (data as ReturnType<LGraph["serialize"]>)
 			: undefined;
+		presetNodes = await loadEmbedPresetNodes(found, data);
 	} catch (cause) {
 		loadError =
 			cause instanceof Error ? cause.message : "Unable to load this event.";
@@ -150,7 +154,7 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 	{:else}
 		<div class="min-h-0 flex-1">
 			<Editor
-				nodes={event.nodes}
+				nodes={[...event.nodes, ...presetNodes]}
 				root={event.root}
 				{initialLoad}
 				onSave={save}

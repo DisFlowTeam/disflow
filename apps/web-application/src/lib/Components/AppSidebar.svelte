@@ -7,6 +7,7 @@ import Container from "@lucide/svelte/icons/container";
 import FileTerminal from "@lucide/svelte/icons/file-terminal";
 import FileText from "@lucide/svelte/icons/file-text";
 import House from "@lucide/svelte/icons/house";
+import MessageSquareCode from "@lucide/svelte/icons/message-square-code";
 import { redirect } from "@sveltejs/kit";
 import { onDestroy, onMount } from "svelte";
 import { resolve } from "$app/paths";
@@ -45,6 +46,7 @@ if(!id) redirect(404, "/404")
 
 const generalHref = resolve("/[id]/editor", { id });
 const variablesHref = resolve("/[id]/editor/bot/variables", { id });
+const embedHref = resolve("/[id]/editor/bot/embed", { id });
 
 const sidebarItemsLogic = [
 	{
@@ -105,8 +107,6 @@ const sidebarItemsLogic = [
 		</Sidebar.Group>
 		<Sidebar.Group>
 			<Sidebar.GroupContent>
-				<!-- Collapsed labels are pulled over the previous item with -mt-8 but stay
-				     hit-testable, so disable pointer events to keep links clickable. -->
 				<Sidebar.GroupLabel
 					class="group-data-[collapsible=icon]:pointer-events-none"
 				>
@@ -166,6 +166,25 @@ const sidebarItemsLogic = [
 								<a href={variablesHref} {..._props}>
 									<Container />
 									Secrets
+								</a>
+							{/snippet}
+						</Sidebar.MenuButton>
+					</Sidebar.MenuItem>
+				</Sidebar.Menu>
+			</Sidebar.GroupContent>
+			<Sidebar.GroupContent>
+				<Sidebar.GroupLabel
+					class="group-data-[collapsible=icon]:pointer-events-none"
+				>
+					Utilities
+				</Sidebar.GroupLabel>
+				<Sidebar.Menu>
+					<Sidebar.MenuItem>
+						<Sidebar.MenuButton isActive={currentPath === embedHref}>
+							{#snippet child({ props: _props })}
+								<a href={embedHref} {..._props}>
+									<MessageSquareCode />
+									Embed Maker
 								</a>
 							{/snippet}
 						</Sidebar.MenuButton>
