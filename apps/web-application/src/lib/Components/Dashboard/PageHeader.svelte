@@ -4,12 +4,10 @@ import type { Snippet } from "svelte";
 let {
 	title,
 	description,
-	meta = [],
 	children,
 }: {
 	title: string;
 	description: string;
-	meta?: string[];
 	children?: Snippet;
 } = $props();
 </script>
@@ -22,17 +20,6 @@ let {
 		<p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
 			{description}
 		</p>
-		{#if meta.length > 0}
-			<div class="mt-3 flex flex-wrap gap-2">
-				{#each meta as item (item)}
-					<span
-						class="rounded-md border border-white/5 bg-white/3 px-2 py-1 text-[11px] font-medium text-muted-foreground"
-					>
-						{item}
-					</span>
-				{/each}
-			</div>
-		{/if}
 	</div>
 	{#if children}
 		<div class="flex shrink-0 flex-wrap items-center gap-2">

@@ -28,17 +28,6 @@ let lastModifiedText = $state("—");
 
 const dirty = $derived(content !== savedContent);
 const preview = $derived(resolveReadme(content));
-const characterCount = $derived(content.length);
-const lineCount = $derived(
-	content.length === 0 ? 0 : content.split(/\r\n|\r|\n/).length,
-);
-
-const meta = $derived([
-	`${lineCount} ${lineCount === 1 ? "line" : "lines"}`,
-	`${characterCount} ${characterCount === 1 ? "character" : "characters"}`,
-	usingDefault ? "Default template" : "Custom README",
-	dirty ? "Unsaved changes" : "Saved",
-]);
 
 onMount(() => {
 	void load();
@@ -132,7 +121,6 @@ function loadDefault() {
 		<PageHeader
 			title="README"
 			description="Write the README.md that ships with your exported bot. Leave it empty to use the default template."
-			{meta}
 		>
 			<Button
 				variant="outline"

@@ -327,13 +327,6 @@ async function confirmDelete() {
 		<PageHeader
 			title="Environment variables"
 			description="Store the secrets your bot needs. Values are encrypted with your passcode before they are written to local storage."
-			meta={loading
-				? []
-				: [
-						`${variables.length} ${variables.length === 1 ? "variable" : "variables"}`,
-						unlocked ? "Unlocked" : "Locked",
-						"Encrypted at rest",
-					]}
 		>
 			{#if unlocked}
 				<Button variant="outline" size="sm" onclick={lockEnvironment}>

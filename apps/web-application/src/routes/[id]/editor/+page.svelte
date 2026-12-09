@@ -167,13 +167,6 @@ function downloadProject() {
 		<PageHeader
 			title="Overview"
 			description="A quick look at your bot's commands, event handlers and local environment."
-			meta={loading
-				? []
-				: [
-						`${commandCount} commands`,
-						`${eventCount} events`,
-						`${variableCount} variables`,
-					]}
 		>
 			<Button
 				variant="outline"

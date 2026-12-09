@@ -236,13 +236,6 @@ async function confirmDelete() {
 		<PageHeader
 			title="Slash commands"
 			description="Create the slash commands your bot exposes in Discord. Everything is stored locally in this workspace."
-			meta={loading
-				? []
-				: [
-						`${commands.length} ${commands.length === 1 ? "command" : "commands"}`,
-						"Slash commands only",
-						"Stored on this device",
-					]}
 		>
 			<Button
 				class="h-10 gap-2 bg-blue-600 px-4 text-white shadow-lg shadow-blue-950/40 hover:bg-blue-500"

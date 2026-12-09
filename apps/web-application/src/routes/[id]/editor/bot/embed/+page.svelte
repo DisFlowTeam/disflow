@@ -57,9 +57,6 @@ let deleteError = $state<string | null>(null);
 let deleting = $state(false);
 
 const names = $derived(presets.map((preset) => preset.name));
-const placeholderCount = $derived(
-	new Set(presets.flatMap((preset) => embedPlaceholderNames(preset))).size,
-);
 
 const filteredPresets = $derived.by(() => {
 	const query = search.trim().toLowerCase();
@@ -242,13 +239,6 @@ async function confirmDelete() {
 		<PageHeader
 			title="Embed Maker"
 			description="Design reusable Discord embeds once, then drop them into any graph as a generated node."
-			meta={loading
-				? []
-				: [
-						`${presets.length} ${presets.length === 1 ? "embed" : "embeds"}`,
-						`${placeholderCount} ${placeholderCount === 1 ? "placeholder" : "placeholders"}`,
-						"Stored locally",
-					]}
 		>
 			<Button
 				class="h-10 gap-2 bg-blue-600 px-4 text-white shadow-lg shadow-blue-950/40 hover:bg-blue-500"

@@ -36,13 +36,6 @@ const configuredSet = $derived(new Set(configuredEvents));
 const activeCount = $derived(
 	SUPPORTED_EVENTS.filter((event) => activeSet.has(event.name)).length,
 );
-const intentCount = $derived(
-	new Set(
-		SUPPORTED_EVENTS.filter((event) =>
-			activeSet.has(event.name),
-		).flatMap((event) => event.intentsRequired ?? []),
-	).size,
-);
 
 const filters = $derived([
 	{ id: "all" as const, label: "All", count: SUPPORTED_EVENTS.length },
@@ -151,13 +144,6 @@ async function toggleEvent(event: SupportedEvent) {
 		<PageHeader
 			title="Events"
 			description="Choose which Discord events your bot listens to. Enabled events are saved with this application and can be wired into your bot's logic."
-			meta={loading
-				? []
-				: [
-						`${activeCount} active`,
-						`${SUPPORTED_EVENTS.length} available`,
-						`${intentCount} privileged ${intentCount === 1 ? "intent" : "intents"}`,
-					]}
 		/>
 
 		{#if errorMessage}
