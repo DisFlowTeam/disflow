@@ -73,10 +73,9 @@ async function writeMasterKeyBackup(value: string): Promise<void> {
 				"readwrite",
 			);
 
-			transaction.objectStore(MASTER_KEY_BACKUP_STORE).put(
-				value,
-				MASTER_KEY_BACKUP_ID,
-			);
+			transaction
+				.objectStore(MASTER_KEY_BACKUP_STORE)
+				.put(value, MASTER_KEY_BACKUP_ID);
 
 			transaction.oncomplete = () => resolve();
 			transaction.onerror = () => reject(transaction.error);
@@ -101,7 +100,10 @@ async function readMasterKeyCandidates(): Promise<string[]> {
 		const backup = await readMasterKeyBackup();
 		if (backup) candidates.push(backup);
 	} catch (error) {
-		console.warn(makeLogMessage("Unable to read the master-key backup."), error);
+		console.warn(
+			makeLogMessage("Unable to read the master-key backup."),
+			error,
+		);
 	}
 
 	return [...new Set(candidates)];
@@ -114,17 +116,24 @@ async function writeMasterKeyCandidates(value: string) {
 		localStorage.setItem(MASTER_KEY, value);
 		stored = true;
 	} catch (error) {
-		console.warn(makeLogMessage("Unable to save the master key locally."), error);
+		console.warn(
+			makeLogMessage("Unable to save the master key locally."),
+			error,
+		);
 	}
 
 	try {
 		await writeMasterKeyBackup(value);
 		stored = true;
 	} catch (error) {
-		console.warn(makeLogMessage("Unable to save the master-key backup."), error);
+		console.warn(
+			makeLogMessage("Unable to save the master-key backup."),
+			error,
+		);
 	}
 
-	if (!stored) throw new Error(makeLogMessage("Unable to save the master key."));
+	if (!stored)
+		throw new Error(makeLogMessage("Unable to save the master key."));
 }
 
 export type EncryptedData = {

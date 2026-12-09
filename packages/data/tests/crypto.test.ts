@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import { SudoMode } from "@disflow-team/utils";
+import { beforeEach, describe, expect, it } from "vitest";
 import { Application } from "../dist/index.mjs";
 
 const PIN = "123456";

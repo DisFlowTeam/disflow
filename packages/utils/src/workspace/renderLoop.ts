@@ -16,10 +16,7 @@ const DEFAULT_MAX_FPS = 30;
 // replace litegraph's render with our own one
 export function limitFrameRate(
 	canvas: LGraphCanvas,
-	{
-		maxFps = DEFAULT_MAX_FPS,
-		pauseWhenHidden = true,
-	}: FrameLimitOptions = {},
+	{ maxFps = DEFAULT_MAX_FPS, pauseWhenHidden = true }: FrameLimitOptions = {},
 ) {
 	canvas.stopRendering();
 

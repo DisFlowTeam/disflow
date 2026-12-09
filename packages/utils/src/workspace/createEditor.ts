@@ -1,8 +1,5 @@
 import { LGraph, LGraphCanvas, LiteGraph } from "litegraph.js";
-import {
-	type FrameLimitOptions,
-	limitFrameRate,
-} from "./renderLoop";
+import { type FrameLimitOptions, limitFrameRate } from "./renderLoop";
 import { applyCanvasTheme, applyLiteGraphTheme } from "./theme";
 
 export type LGraphCanvasOptions = ConstructorParameters<typeof LGraphCanvas>[2];

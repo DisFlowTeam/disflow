@@ -102,11 +102,11 @@ export abstract class BaseNode extends LGraphNode {
 	}
 
 	static buildReferenceName() {
-		return `${this.category}/${this.title}`;
+		return `${BaseNode.category}/${BaseNode.title}`;
 	}
 
 	static forEngine(engine: BaseGenerator) {
-		engine.nodes.set(this.buildReferenceName(), (node, gen) => {
+		engine.nodes.set(BaseNode.buildReferenceName(), (node, gen) => {
 			return node.nodeToCode(gen);
 		});
 	}

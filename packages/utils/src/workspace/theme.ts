@@ -88,7 +88,7 @@ export function applyCanvasTheme(canvas: LGraphCanvas) {
 	internals._pattern_img = null;
 
 	canvas.setDirty(true, true);
-	
+
 	(
 		canvas as unknown as { clear_background_color: string }
 	).clear_background_color = PALETTE.background;
