@@ -41,7 +41,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Ready",
 		root: EventRoots.OnConnect,
 		nodes: [...DEFAULT_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ClientReady, async () => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.ClientReady, async () => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -49,7 +49,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message",
 		root: EventRoots.OnMessage,
 		nodes: [...DEFAULT_NODES, ...MESSAGE_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageCreate, async (disflowMessage) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageCreate, async (disflowMessage) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["MessageContent"],
@@ -59,7 +59,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Guild Create",
 		root: EventRoots.OnGuildCreate,
 		nodes: [...DEFAULT_NODES, ...GUILD_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildCreate, async (guild) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildCreate, async (guild) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -67,7 +67,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Guild Delete",
 		root: EventRoots.OnGuildDelete,
 		nodes: [...DEFAULT_NODES, ...GUILD_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildDelete, async (guild) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildDelete, async (guild) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -75,7 +75,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Guild Update",
 		root: EventRoots.OnGuildUpdate,
 		nodes: [...DEFAULT_NODES, ...GUILD_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildUpdate, async (oldGuild, newGuild) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildUpdate, async (oldGuild, newGuild) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -123,7 +123,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Guild Member Add",
 		root: EventRoots.OnGuildMemberAdd,
 		nodes: [...DEFAULT_NODES, ...MEMBER_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildMemberAdd, async (member) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildMemberAdd, async (member) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
@@ -133,7 +133,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Guild Member Remove",
 		root: EventRoots.OnGuildMemberRemove,
 		nodes: [...DEFAULT_NODES, ...MEMBER_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildMemberRemove, async (member) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildMemberRemove, async (member) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
@@ -143,7 +143,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Guild Member Update",
 		root: EventRoots.OnGuildMemberUpdate,
 		nodes: [...DEFAULT_NODES, ...MEMBER_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.GuildMemberUpdate, async (oldMember, newMember) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.GuildMemberUpdate, async (oldMember, newMember) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],
@@ -153,7 +153,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Channel Create",
 		root: EventRoots.OnChannelCreate,
 		nodes: [...DEFAULT_NODES, ...CHANNEL_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelCreate, async (channel) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.ChannelCreate, async (channel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -161,7 +161,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Channel Delete",
 		root: EventRoots.OnChannelDelete,
 		nodes: [...DEFAULT_NODES, ...CHANNEL_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelDelete, async (channel) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.ChannelDelete, async (channel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -169,7 +169,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Channel Update",
 		root: EventRoots.OnChannelUpdate,
 		nodes: [...DEFAULT_NODES, ...CHANNEL_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelUpdate, async (oldChannel, newChannel) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.ChannelUpdate, async (oldChannel, newChannel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -177,7 +177,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Channel Pins Update",
 		root: EventRoots.OnChannelPinsUpdate,
 		nodes: [...DEFAULT_NODES, ...CHANNEL_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.ChannelPinsUpdate, async (channel, date) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.ChannelPinsUpdate, async (channel, date) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -185,7 +185,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Interaction Create",
 		root: EventRoots.OnInteraction,
 		nodes: [...DEFAULT_NODES, ...INTERACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.InteractionCreate, async (disflowCtx) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.InteractionCreate, async (disflowCtx) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -193,7 +193,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Delete",
 		root: EventRoots.OnMessageDelete,
 		nodes: [...DEFAULT_NODES, ...MESSAGE_ACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageDelete, async (message) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageDelete, async (message) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["MessageContent"],
@@ -203,7 +203,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Reaction Add",
 		root: EventRoots.OnMessageReactionAdd,
 		nodes: [...DEFAULT_NODES, ...REACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionAdd, async (reaction, user) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageReactionAdd, async (reaction, user) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -211,7 +211,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Reaction Remove",
 		root: EventRoots.OnMessageReactionRemove,
 		nodes: [...DEFAULT_NODES, ...REACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionRemove, async (reaction, user) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageReactionRemove, async (reaction, user) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -219,7 +219,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Reaction Remove All",
 		root: EventRoots.OnMessageReactionRemoveAll,
 		nodes: [...DEFAULT_NODES, ...REACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionRemoveAll, async (message, reactions) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageReactionRemoveAll, async (message, reactions) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -227,7 +227,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Reaction Remove Emoji",
 		root: EventRoots.OnMessageReactionRemoveEmoji,
 		nodes: [...DEFAULT_NODES, ...REACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageReactionRemoveEmoji, async (reaction) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageReactionRemoveEmoji, async (reaction) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -235,7 +235,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Update",
 		root: EventRoots.OnMessageUpdate,
 		nodes: [...DEFAULT_NODES, ...MESSAGE_ACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageUpdate, async (oldMessage, newMessage) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageUpdate, async (oldMessage, newMessage) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["MessageContent"],
@@ -245,7 +245,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Message Delete Bulk",
 		root: EventRoots.OnMessageBulkDelete,
 		nodes: [...DEFAULT_NODES, ...MESSAGE_ACTION_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.MessageBulkDelete, async (messages, channel) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.MessageBulkDelete, async (messages, channel) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["MessageContent"],
@@ -255,7 +255,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Voice State Update",
 		root: EventRoots.OnVoiceStateUpdate,
 		nodes: [...DEFAULT_NODES, ...VOICE_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.VoiceStateUpdate, async (oldState, newState) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.VoiceStateUpdate, async (oldState, newState) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -263,7 +263,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Presence Update",
 		root: EventRoots.OnPresenceUpdate,
 		nodes: [...DEFAULT_NODES, ...PRESENCE_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.PresenceUpdate, async (oldPresence, newPresence) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.PresenceUpdate, async (oldPresence, newPresence) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildPresences"],
@@ -273,7 +273,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "Typing Start",
 		root: EventRoots.OnTypingStart,
 		nodes: [...DEFAULT_NODES, ...TYPING_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.TypingStart, async (typing) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.TypingStart, async (typing) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 	},
@@ -281,7 +281,7 @@ export const SUPPORTED_EVENTS: SupportedEvent[] = [
 		name: "User Update",
 		root: EventRoots.OnUserUpdate,
 		nodes: [...DEFAULT_NODES, ...USER_NODES],
-		generatorTemplate: `disflowClient.on(DisflowDJS.Events.UserUpdate, async (oldUser, newUser) => {
+		generatorTemplate: `disflowClient.on(DisFlowDJS.Events.UserUpdate, async (oldUser, newUser) => {
             {{DISFLOW_GENERATED_CODE}}
         })`,
 		intentsRequired: ["GuildMembers"],

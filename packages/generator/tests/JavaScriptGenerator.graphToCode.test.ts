@@ -18,7 +18,7 @@ import {
 	UnregisteredRootNode,
 } from "./fixtures";
 
-const GUILDS_INTENT = "\tDisflowDJS.GatewayIntentBits.Guilds";
+const GUILDS_INTENT = "\tDisFlowDJS.GatewayIntentBits.Guilds";
 
 describe("JavaScriptGenerator#graphToCode", () => {
 	let warn: ReturnType<typeof vi.spyOn>;
@@ -181,7 +181,7 @@ describe("JavaScriptGenerator#graphToCode", () => {
 
 		const { intents } = generator.graphToCode(graph);
 
-		expect(intents).toContain("\tDisflowDJS.GatewayIntentBits.MessageContent");
+		expect(intents).toContain("\tDisFlowDJS.GatewayIntentBits.MessageContent");
 	});
 
 	it("collects intents from a disconnected root", () => {
@@ -193,7 +193,7 @@ describe("JavaScriptGenerator#graphToCode", () => {
 
 		const { intents } = generator.graphToCode(makeGraph(startRoot, intentRoot));
 
-		expect(intents).toContain("\tDisflowDJS.GatewayIntentBits.MessageContent");
+		expect(intents).toContain("\tDisFlowDJS.GatewayIntentBits.MessageContent");
 	});
 
 	it("deduplicates intents across nodes", () => {
@@ -467,7 +467,7 @@ describe("JavaScriptGenerator#graphToCode", () => {
 
 		expect(code).not.toContain('from "ghost-package"');
 		expect(intents).not.toContain(
-			"\tDisflowDJS.GatewayIntentBits.MessageContent",
+			"\tDisFlowDJS.GatewayIntentBits.MessageContent",
 		);
 	});
 

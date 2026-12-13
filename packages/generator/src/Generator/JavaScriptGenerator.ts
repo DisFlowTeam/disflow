@@ -292,7 +292,7 @@ export class JavaScriptGenerator extends BaseGenerator {
 
 		const intents = [
 			...new Set(["Guilds", ...structuredClone(this.intents)]),
-		].map((v) => `\tDisflowDJS.GatewayIntentBits.${v}`);
+		].map((v) => `\tDisFlowDJS.GatewayIntentBits.${v}`);
 
 		// reset all the cache
 		this.reset();
