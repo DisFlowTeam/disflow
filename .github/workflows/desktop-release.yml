@@ -55,11 +55,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: yarn
 
-      # The repo pins yarn@4.12.0 through the root packageManager field.
+      # `cache: yarn` on setup-node cannot be used here: it resolves the cache
+      # directory by running the runner's global Yarn 1, which refuses to run
+      # because the root package.json pins yarn@4.12.0 through `packageManager`.
+      # Enable Corepack first, then cache Yarn 4's cache folder ourselves.
       - name: Enable Corepack
         run: corepack enable
+
+      - name: Locate Yarn cache
+        id: yarn-cache
+        shell: bash
+        run: |
+          # Fails loudly here if Corepack's shim is not what `yarn` resolves to.
+          yarn --version
+          printf 'dir=%s\n' "$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Yarn packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: yarn-${{ runner.os }}-
 
       - name: Install dependencies
         run: yarn install --immutable
