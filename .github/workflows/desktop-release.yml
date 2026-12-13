@@ -51,8 +51,19 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name }}
 
+      # Install Corepack's shims into a directory we control and put it at the
+      # front of PATH. A bare `corepack enable` writes next to whichever Node is
+      # active *now*; `setup-node` can then switch to a different toolcache
+      # directory, and on Windows the image's global Yarn 1
+      # (C:\npm\prefix\yarn.cmd) becomes the first `yarn` on PATH again - which
+      # is what breaks setup-node's own `yarn cache dir` call.
       - name: Enable Corepack
-        run: corepack enable
+        shell: bash
+        run: |
+          shim_dir="$RUNNER_TEMP/corepack-shims"
+          mkdir -p "$shim_dir"
+          corepack enable --install-directory "$shim_dir"
+          printf '%s\n' "$shim_dir" >> "$GITHUB_PATH"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -60,20 +71,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'yarn'
 
-      - name: Locate Yarn cache
-        id: yarn-cache
+      - name: Verify Yarn resolves through Corepack
         shell: bash
         run: |
-          # Fails loudly here if Corepack's shim is not what `yarn` resolves to.
-          yarn --version
-          printf 'dir=%s\n' "$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Yarn packages
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.yarn-cache.outputs.dir }}
-          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-          restore-keys: yarn-${{ runner.os }}-
+          version="$(yarn --version)"
+          echo "yarn $version"
+          case "$version" in
+            1.*)
+              echo "::error::yarn resolved to v1, not the yarn@4 pinned in package.json"
+              exit 1
+              ;;
+          esac
 
       - name: Install dependencies
         run: yarn install --immutable
