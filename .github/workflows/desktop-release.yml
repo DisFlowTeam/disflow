@@ -51,17 +51,14 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name }}
 
+      - name: Enable Corepack
+        run: corepack enable
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      # `cache: yarn` on setup-node cannot be used here: it resolves the cache
-      # directory by running the runner's global Yarn 1, which refuses to run
-      # because the root package.json pins yarn@4.12.0 through `packageManager`.
-      # Enable Corepack first, then cache Yarn 4's cache folder ourselves.
-      - name: Enable Corepack
-        run: corepack enable
+          cache: 'yarn'
 
       - name: Locate Yarn cache
         id: yarn-cache
