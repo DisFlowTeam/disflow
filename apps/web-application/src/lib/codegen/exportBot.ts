@@ -15,6 +15,13 @@ import {
 	SUPPORTED_EVENTS,
 	type SupportedEvent,
 } from "$lib/Constants/SupportedEvents";
+import {
+	DISFLOW_TRACE_SOURCE,
+	instrumentNode,
+	TRACE_FILE,
+	tracedBody,
+	traceImport,
+} from "$lib/codegen/trace";
 import { referencedEmbedPresetIds } from "$lib/embeds/graph";
 
 const IMPORT_START =
@@ -25,6 +32,10 @@ export interface GeneratedBotProject {
 	files: Record<string, string>;
 	eventCount: number;
 	commandCount: number;
+}
+
+export interface GenerateBotProjectOptions {
+	trace?: boolean;
 }
 
 const STATIC_NODES: NodeClass[] = [OnProgramStartNode, ...Object.values(Nodes)];
@@ -44,11 +55,18 @@ function registerLiteGraphNodes(presetNodes: NodeClass[]) {
 	}
 }
 
-function createEngine(nodes: NodeClass[]) {
+function createEngine(nodes: NodeClass[], trace = false) {
 	const engine = new JavaScriptGenerator();
 
 	for (const Node of nodes) {
-		Node.forEngine(engine);
+		if (!trace) {
+			Node.forEngine(engine);
+			continue;
+		}
+
+		engine.nodes.set(Node.buildReferenceName(), (node, generator) =>
+			instrumentNode(node, node.nodeToCode(generator)),
+		);
 	}
 
 	return engine;
@@ -115,13 +133,26 @@ function eventFileName(event: SupportedEvent) {
 	return lowerFirst(event.root.eventName);
 }
 
-function buildEventFile(event: SupportedEvent, body: string, imports: string) {
+function buildEventFile(
+	event: SupportedEvent,
+	body: string,
+	imports: string,
+	trace = false,
+) {
 	const parameters = event.root.payload
 		? `disflowClient, ${event.root.payload}`
 		: "disflowClient";
 	const importBlock = imports ? `${imports}\n` : "";
+	const traceBlock = trace ? `${traceImport("../")}\n` : "";
+	const handlerBody = trace
+		? tracedBody(body, {
+				file: `events/${eventFileName(event)}.js`,
+				scope: "event",
+				name: event.name,
+			})
+		: body.trimEnd();
 
-	return `import * as DisFlowDJS from "discord.js";\n${importBlock}\nexport const name = DisFlowDJS.Events.${event.root.eventName};\n\nexport async function execute(${parameters}) {\n${body.trimEnd()}\n}\n\nexport default { name, execute };\n`;
+	return `import * as DisFlowDJS from "discord.js";\n${traceBlock}${importBlock}\nexport const name = DisFlowDJS.Events.${event.root.eventName};\n\nexport async function execute(${parameters}) {\n${handlerBody}\n}\n\nexport default { name, execute };\n`;
 }
 
 const OPTION_TYPE_NAMES: Record<CommandOption["type"], string> = {
@@ -221,15 +252,24 @@ function buildCommandFile(
 	},
 	body: string,
 	imports: string,
+	trace = false,
 ) {
 	const importBlock = imports ? `${imports}\n` : "";
+	const traceBlock = trace ? `${traceImport("../")}\n` : "";
+	const handlerBody = trace
+		? tracedBody(body, {
+				file: `commands/${commandFileName(command.name)}.js`,
+				scope: "command",
+				name: command.name,
+			})
+		: body.trimEnd();
 	const optionsCode = command.options?.length
 		? `\n\toptions: [\n${command.options
 				.map((option) => `\t\t${optionToCode(option, 2)}`)
 				.join(",\n")}\n\t],`
 		: "";
 
-	return `import * as DisFlowDJS from "discord.js";\n${importBlock}\nexport const data = {\n\tname: ${JSON.stringify(command.name)},\n\tdescription: ${JSON.stringify(command.description)},${optionsCode}\n};\n\nexport async function execute(disflowClient, disflowCtx) {\n${body.trimEnd()}\n}\n\nexport default { data, execute };\n`;
+	return `import * as DisFlowDJS from "discord.js";\n${traceBlock}${importBlock}\nexport const data = {\n\tname: ${JSON.stringify(command.name)},\n\tdescription: ${JSON.stringify(command.description)},${optionsCode}\n};\n\nexport async function execute(disflowClient, disflowCtx) {\n${handlerBody}\n}\n\nexport default { data, execute };\n`;
 }
 
 function buildIndexFile(
@@ -241,12 +281,14 @@ function buildIndexFile(
 	mainImports: string[],
 	mainInitialisers: string,
 	mainCode: string,
+	trace = false,
 ) {
 	const lines = [
 		'import * as DisFlowDJS from "discord.js";',
 		...imports,
 		...mainImports,
 		...commandImports,
+		...(trace ? [traceImport("./")] : []),
 		"",
 		'if (typeof process.loadEnvFile === "function") {',
 		"\tprocess.loadEnvFile();",
@@ -265,7 +307,14 @@ function buildIndexFile(
 
 	if (mainInitialisers) lines.push(mainInitialisers, "");
 
-	if (mainCode) lines.push(mainCode, "");
+	if (mainCode) {
+		lines.push(
+			trace
+				? tracedBody(mainCode, { file: "index.js", scope: "main" })
+				: mainCode,
+			"",
+		);
+	}
 
 	if (commandVariables.length > 0) {
 		lines.push(
@@ -340,7 +389,9 @@ export const DISFLOW_LOGO = `${[
 
 export async function generateBotProject(
 	app: Application,
+	options: GenerateBotProjectOptions = {},
 ): Promise<GeneratedBotProject> {
+	const trace = options.trace ?? false;
 	const embeds = await app.bulkGetEmbeds();
 	const presetNodes = embeds.map(createEmbedPresetNode);
 	const presetIds = new Set(embeds.map((preset) => preset.id));
@@ -388,7 +439,7 @@ export async function generateBotProject(
 			);
 		}
 
-		const engine = createEngine(engineNodes);
+		const engine = createEngine(engineNodes, trace);
 		let result: ReturnType<JavaScriptGenerator["graphToCode"]>;
 
 		try {
@@ -453,7 +504,7 @@ export async function generateBotProject(
 			);
 		}
 
-		const engine = createEngine(engineNodes);
+		const engine = createEngine(engineNodes, trace);
 		let result: ReturnType<JavaScriptGenerator["graphToCode"]>;
 
 		try {
@@ -470,7 +521,12 @@ export async function generateBotProject(
 		const imports = extractImports(result.code);
 		const fileName = eventFileName(event);
 
-		files[`events/${fileName}.js`] = buildEventFile(event, body, imports);
+		files[`events/${fileName}.js`] = buildEventFile(
+			event,
+			body,
+			imports,
+			trace,
+		);
 
 		for (const intent of result.intents) {
 			const trimmed = intent.trim();
@@ -513,7 +569,7 @@ export async function generateBotProject(
 			);
 		}
 
-		const engine = createEngine(engineNodes);
+		const engine = createEngine(engineNodes, trace);
 		let result: ReturnType<JavaScriptGenerator["graphToCode"]>;
 
 		try {
@@ -531,7 +587,12 @@ export async function generateBotProject(
 		const fileName = commandFileName(command.name);
 		const variableName = commandVariableName(command.name, commandCount);
 
-		files[`commands/${fileName}.js`] = buildCommandFile(command, body, imports);
+		files[`commands/${fileName}.js`] = buildCommandFile(
+			command,
+			body,
+			imports,
+			trace,
+		);
 
 		for (const intent of result.intents) {
 			const trimmed = intent.trim();
@@ -559,8 +620,10 @@ export async function generateBotProject(
 		mainImports,
 		mainInitialisers,
 		mainCode,
+		trace,
 	);
 	files["package.json"] = buildPackageJson(dependencies);
+	if (trace) files[TRACE_FILE] = DISFLOW_TRACE_SOURCE;
 	const readme = resolveReadme(await app.getReadme());
 	files["README.md"] = readme.endsWith("\n") ? readme : `${readme}\n`;
 	files[".env.example"] = "DISCORD_TOKEN=\n";

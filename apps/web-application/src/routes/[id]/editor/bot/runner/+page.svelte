@@ -1,6 +1,7 @@
 <script lang="ts">
 import { type Application, createSingleton } from "@disflow-team/local-data";
 import { SudoMode } from "@disflow-team/utils";
+import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import CircleAlert from "@lucide/svelte/icons/circle-alert";
 import LoaderCircle from "@lucide/svelte/icons/loader-circle";
 import Lock from "@lucide/svelte/icons/lock";
@@ -8,6 +9,7 @@ import Play from "@lucide/svelte/icons/play";
 import Square from "@lucide/svelte/icons/square";
 import Unlock from "@lucide/svelte/icons/unlock";
 import { onMount } from "svelte";
+import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import EmptyState from "$lib/Components/Dashboard/EmptyState.svelte";
 import PageHeader from "$lib/Components/Dashboard/PageHeader.svelte";
@@ -15,7 +17,11 @@ import { Button } from "$lib/Components/ui/button";
 import * as Dialog from "$lib/Components/ui/dialog";
 import * as InputOTP from "$lib/Components/ui/input-otp";
 import { isTauriRuntime } from "$lib/desktop/runtime";
-import type { BotRunner, RunnerStatus } from "$lib/runner/botRunner";
+import type {
+	BotRunner,
+	RunnerFailure,
+	RunnerStatus,
+} from "$lib/runner/botRunner";
 
 const id = $derived(page.params.id ?? "");
 
@@ -24,6 +30,7 @@ let runner = $state<BotRunner | null>(null);
 let status = $state<RunnerStatus>("booting");
 let loading = $state(true);
 let errorMessage = $state<string | null>(null);
+let failure = $state<RunnerFailure | null>(null);
 let inTauri = $state(false);
 let terminalElement = $state<HTMLDivElement | null>(null);
 let booted = false;
@@ -37,6 +44,44 @@ let runAfterUnlock = false;
 
 const running = $derived(status === "running" || status === "installing");
 const busyBooting = $derived(status === "booting");
+
+const failureScopeLabel = $derived.by(() => {
+	if (!failure) return "";
+	if (failure.scope === "main") return "main file";
+	if (failure.scope === "event")
+		return `${failure.name ?? "this"} event`;
+
+	return `/${failure.name ?? "this"} command`;
+});
+
+function editorHref(nodeId: string) {
+	if (!failure) return "";
+
+	const query = `?node=${encodeURIComponent(nodeId)}`;
+
+	if (failure.scope === "main")
+		return `${resolve("/[id]/editor/bot/main", { id })}${query}`;
+
+	if (failure.scope === "event") {
+		return `${resolve("/[id]/editor/bot/events/[event]", {
+			id,
+			event: failure.name ?? "",
+		})}${query}`;
+	}
+
+	return `${resolve("/[id]/editor/bot/commands/[command]", {
+		id,
+		command: failure.name ?? "",
+	})}${query}`;
+}
+
+const failingNode = $derived(failure?.node ?? failure?.value ?? null);
+const failingHref = $derived(
+	failingNode ? editorHref(failingNode.id) : null,
+);
+const dataNodeHref = $derived(
+	failure?.node && failure?.value ? editorHref(failure.value.id) : null,
+);
 
 const statusLabel: Record<RunnerStatus, string> = {
 	booting: "Starting runtime",
@@ -98,6 +143,9 @@ async function boot(container: HTMLElement) {
 			onStatus: (next) => {
 				status = next;
 			},
+			onFailure: (next) => {
+				failure = next;
+			},
 		});
 
 		await runner.attach(container);
@@ -114,6 +162,7 @@ function requestRun() {
 	if (!app || !runner) return;
 
 	errorMessage = null;
+	failure = null;
 
 	if (!SudoMode.isSudo()) {
 		runAfterUnlock = true;
@@ -247,6 +296,48 @@ function lock() {
 				class="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
 			>
 				{errorMessage}
+			</div>
+		{/if}
+
+		{#if failure && failingNode && failingHref}
+			<div
+				class="flex flex-col gap-3 rounded-xl border border-red-500/20 bg-red-500/8 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+			>
+				<div class="min-w-0">
+					<p class="text-sm font-medium text-red-200">
+						The bot failed in the {failureScopeLabel}
+					</p>
+					<p class="truncate text-xs text-red-300/70">
+						<span class="font-mono">{failingNode.label}</span>
+						<span class="text-red-300/50">(#{failingNode.id})</span>
+						{#if failure.node && failure.value}
+							<span class="text-red-300/50">
+								· data: {failure.value.label} (#{failure.value.id})
+							</span>
+						{/if}
+					</p>
+				</div>
+				<div class="flex shrink-0 flex-wrap items-center gap-2">
+					<Button
+						href={failingHref}
+						size="sm"
+						variant="outline"
+						class="border-red-500/30 text-red-200 hover:bg-red-500/10"
+					>
+						<ArrowUpRight class="size-4" />
+						Open failing node
+					</Button>
+					{#if dataNodeHref}
+						<Button
+							href={dataNodeHref}
+							size="sm"
+							variant="ghost"
+							class="text-red-200/70 hover:text-red-100"
+						>
+							Open data node
+						</Button>
+					{/if}
+				</div>
 			</div>
 		{/if}
 

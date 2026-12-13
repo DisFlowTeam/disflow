@@ -15,8 +15,14 @@ import {
 	installTauriFetchBridge,
 	WORKER_FETCH_BRIDGE_SOURCE,
 } from "$lib/runner/fetchBridge";
+import { filterTraceOutput, type RunnerFailure } from "$lib/runner/traceOutput";
 import { UNDICI_SHIM_SOURCE } from "$lib/runner/undiciShim";
 import { WORKER_WS_SHIM_SOURCE } from "$lib/runner/workerRuntime";
+
+export type {
+	RunnerFailure,
+	RunnerFailureNode,
+} from "$lib/runner/traceOutput";
 
 export type RunnerStatus =
 	| "booting"
@@ -28,6 +34,8 @@ export type RunnerStatus =
 
 export interface RunnerEvents {
 	onStatus(status: RunnerStatus): void;
+	/** `null` when a new run starts and the previous failure is cleared. */
+	onFailure?(failure: RunnerFailure | null): void;
 }
 
 const PROJECT_ROOT = "/home/disflow/bot";
@@ -43,6 +51,11 @@ export class BotRunner {
 	private installedPackageJson: string | null = null;
 	private disposed = false;
 	private status: RunnerStatus = "booting";
+	private failure: RunnerFailure | null = null;
+	private traceBuffers: Record<"stdout" | "stderr", string> = {
+		stdout: "",
+		stderr: "",
+	};
 
 	constructor(private readonly events: RunnerEvents) {}
 
@@ -167,6 +180,47 @@ export class BotRunner {
 		this.write(`\r\n\x1b[36m[disflow]\x1b[0m ${text}`);
 	}
 
+	private setFailure(failure: RunnerFailure | null) {
+		if (
+			failure &&
+			this.failure &&
+			failure.scope === this.failure.scope &&
+			failure.name === this.failure.name &&
+			failure.file === this.failure.file &&
+			failure.node?.id === this.failure.node?.id &&
+			failure.value?.id === this.failure.value?.id
+		) {
+			return;
+		}
+
+		this.failure = failure;
+		this.events.onFailure?.(failure);
+	}
+
+	private handleProcessOutput(chunk: string, error: boolean) {
+		if (!this.terminal) return;
+
+		const result = filterTraceOutput(
+			this.traceBuffers,
+			error ? "stderr" : "stdout",
+			chunk,
+		);
+
+		if (result.failure) this.setFailure(result.failure);
+		if (result.visible) this.write(result.visible, error);
+	}
+
+	private flushTraceOutput() {
+		for (const stream of ["stdout", "stderr"] as const) {
+			if (!this.traceBuffers[stream]) continue;
+
+			const result = filterTraceOutput(this.traceBuffers, stream, "\n");
+
+			if (result.failure) this.setFailure(result.failure);
+			if (result.visible) this.write(result.visible, stream === "stderr");
+		}
+	}
+
 	private async writeProject(files: Record<string, string>) {
 		if (!this.pod) throw new Error("The virtual environment is not running.");
 
@@ -218,6 +272,9 @@ export class BotRunner {
 			throw new Error("Enter your passcode before running the bot.");
 		}
 
+		this.setFailure(null);
+		this.traceBuffers = { stdout: "", stderr: "" };
+
 		const token = await Application.decryptString(app.schema.token);
 
 		if (!token) {
@@ -234,7 +291,7 @@ export class BotRunner {
 
 		env.DISCORD_TOKEN = token;
 
-		const project = await generateBotProject(app);
+		const project = await generateBotProject(app, { trace: true });
 		const files = this.buildProjectFiles(project.files, env);
 
 		await this.writeProject(files);
@@ -268,9 +325,10 @@ export class BotRunner {
 
 		this.process = process;
 
-		process.on("output", (chunk) => this.write(chunk));
-		process.on("error", (chunk) => this.write(chunk, true));
+		process.on("output", (chunk) => this.handleProcessOutput(chunk, false));
+		process.on("error", (chunk) => this.handleProcessOutput(chunk, true));
 		process.on("exit", (code) => {
+			this.flushTraceOutput();
 			this.process = null;
 
 			if (this.status === "running") {
