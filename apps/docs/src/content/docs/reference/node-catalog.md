@@ -7,6 +7,29 @@ Blocks are grouped by category in the editor menu. The blocks you see depend on 
 working — an event editor offers event information, while the main file offers general-purpose
 blocks.
 
+## Client
+
+These blocks read from the running bot (`disflowClient`), so they work in the main file, event
+handlers and slash commands. Values that only exist after login, such as the username or avatar,
+fall back to an empty value in the main file.
+
+| Block | What it does |
+| --- | --- |
+| Client ID | The bot's user ID |
+| Client Username | The bot's username |
+| Client Display Name | The bot's display name |
+| Client Avatar URL | The bot's avatar image URL, with a selectable size |
+| Client Banner URL | The bot's profile banner URL, empty when it has none |
+| Client Application ID | The bot's application ID, used by invites and commands |
+| Client Ping | The gateway heartbeat ping in milliseconds |
+| Client Uptime | How long the bot has been online |
+| Client Status | The bot's current status, such as online or idle |
+| Client Guild Count | How many servers the bot is in |
+| Client User Count | How many users are in the bot's cache |
+| Client Channel Count | How many channels are in the bot's cache |
+| Client Created At | When the bot account was created |
+| Client Ready | Whether the bot has finished logging in |
+
 ## Console
 
 | Block | What it does |
@@ -47,7 +70,7 @@ blocks.
 | --- | --- |
 | Text | Provides text you type in |
 | New Line | Adds a line break |
-| Create Text With | Joins several pieces of text together |
+| Create Text With | Builds text from a template; `{{{name}}}` adds an input called `name` |
 | Replace Text | Finds and replaces part of a text |
 | Reverse Text | Reverses the characters |
 | Text Length | Counts the characters |

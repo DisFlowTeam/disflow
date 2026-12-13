@@ -64,6 +64,8 @@ The core idea is a graph walk:
 | Styling          | Tailwind CSS v4, shadcn-svelte, bits-ui, lucide icons             |
 | Graph editor     | litegraph.js 0.7                                                  |
 | Local storage    | Dexie 4 over IndexedDB; `compress-json` for graph serialization   |
+| Desktop          | Tauri v2 (`apps/desktop`) + `@tauri-apps/plugin-http`              |
+| Virtual runtime  | `@r1ck404/nodepod` + xterm.js (desktop Runner tab only)            |
 | Crypto           | Web Crypto: PBKDF2 (SHA-256) → AES-GCM 256                        |
 | Syntax highlight | highlight.js (JavaScript + JSON)                                  |
 
@@ -94,6 +96,8 @@ The core idea is a graph walk:
 │       ├── astro.config.mjs          # sidebar, logo, social links
 │       ├── src/content/docs/         # Markdown/MDX pages
 │       └── src/styles/custom.css
+├── apps/desktop/                     # Tauri v2 desktop shell (desktop only)
+│   └── src-tauri/                    # Rust crate, config, capabilities, icons
 ├── packages/
 │   ├── generator/                    # @disflow-team/code-gen
 │   ├── utils/                        # @disflow-team/utils
@@ -113,6 +117,7 @@ The core idea is a graph walk:
 | `packages/data`      | `@disflow-team/local-data`  | Dexie/IndexedDB wrapper, `Application` model, encryption of token/env vars     |
 | `packages/tsconfig`  | `@disflow-team/tsconfig`    | Shared TS config (`.`) and `tsdown` defaults (`./json` export)                 |
 | `apps/web-application` | `web-application` (private) | SvelteKit UI and all concrete node implementations                             |
+| `apps/desktop`       | `desktop` (private)         | Tauri v2 shell that packages the web app for desktop platforms                 |
 | `apps/docs`          | `docs` (private)            | Astro Starlight documentation site                                            |
 
 > Note the naming mismatch: the folder is `generator`, the package is `@disflow-team/code-gen`;
@@ -131,12 +136,15 @@ yarn dev              # build packages, then start the Vite dev server
 | Command                       | Effect                                                                  |
 | ----------------------------- | ----------------------------------------------------------------------- |
 | `yarn dev`                    | `turbo build --filter=!web-application --filter=!docs`, then `web-application dev` |
-| `yarn build`                  | Build all workspaces                                                     |
-| `yarn build:packages`         | Build only packages (not the web app or docs)                            |
+| `yarn build`                  | Build all workspaces (the desktop shell is excluded; use `desktop:build`) |
+| `yarn build:packages`         | Build only packages (not the web app, docs or desktop)                   |
 | `yarn test`                   | `turbo test` (currently only `@disflow-team/utils` has tests)            |
 | `yarn format-and-lint`        | `biome check .`                                                          |
 | `yarn format-and-lint:fix`    | `biome check . --write` (organizes imports too)                          |
 | `yarn workspace web-application check` | `svelte-check` against the app's tsconfig                      |
+| `yarn desktop:dev`            | Build packages + run the Tauri desktop shell (`apps/desktop`)            |
+| `yarn desktop:build`          | Produce a desktop build/installer for the host platform                  |
+| `yarn workspace web-application build:desktop` | Static SPA build used by the Tauri shell            |
 | `yarn docs:dev`               | Start the Starlight dev server on `http://localhost:4321`                |
 | `yarn docs:build`             | Build the static docs site into `apps/docs/dist`                         |
 | `yarn docs:preview`           | Preview the built docs site                                              |
@@ -231,7 +239,7 @@ spaces when looking up colors (`"Text Tools"` → `"TextTools"`).
 7. Builds `meta`, a pretty-printed `package.json` string with collected dependency versions and a
    hard-coded `discord.js: "^14"`.
 8. Returns `{ code, meta, intents }`, where `intents` always starts with `Guilds` and is formatted
-   as `DisflowDJS.GatewayIntentBits.<Intent>` strings.
+   as `DisFlowDJS.GatewayIntentBits.<Intent>` strings.
 9. Clears its caches (`imports`, `visitedNodes`, `codeCache`, `initialisers`, `cleanupCode`,
    `intents`). The generator instance is not designed for concurrent/re-entrant generation.
 
@@ -272,6 +280,48 @@ browser and triggers the download.
 > file is the exception: its initialisers are placed in `index.js` and its cleanups are dropped. If
 > an `Interaction Create` event handler and slash commands both exist, both will run for command
 > interactions; keep that in mind when building generic interaction handlers.
+
+### Desktop shell and runner
+
+`apps/desktop` is a Tauri v2 shell around the same web application. It is desktop-only (no
+Android/iOS project), has no UI of its own, and is excluded from `yarn build`; use
+`yarn desktop:dev` / `yarn desktop:build`. The shell builds the app with
+`yarn workspace web-application build:desktop`, which sets `DISFLOW_DESKTOP=1` so
+`svelte.config.js` selects `@sveltejs/adapter-static` (SPA fallback) instead of the deployment
+adapter. Tauri loads that static output (`apps/web-application/build`).
+
+- Runtime detection is `isTauriRuntime()` (`src/lib/desktop/runtime.ts`), which checks for
+  `__TAURI_INTERNALS__`. UI that only works in the shell is gated on it (the sidebar "Runner" tab).
+  The shell also skips the marketing landing page: `src/routes/+page.ts` redirects `/` to `/bots`
+  when it detects Tauri.
+- Vite must not pre-bundle `@r1ck404/nodepod` (`optimizeDeps.exclude` in
+  `apps/web-application/vite.config.ts`): its host resolves the process worker with
+  `new URL("./__worker__.js", import.meta.url)`, and pre-bundling rewrites that URL into the
+  optimizer cache where the file does not exist.
+- Nodepod registers its browser host as a module side effect inside shared chunks that its
+  `sideEffects` field does not list, so Rollup drops it in production. `vite.config.ts` marks the
+  package side-effectful, and `BotRunner` also calls `setRuntimeHost(createBrowserHost())` before
+  boot, so packaged builds do not fail with `No RuntimeHost registered`.
+- The Runner page (`/[id]/editor/bot/runner`) is only usable in the desktop app. It requires sudo,
+  decrypts the token and environment variables in memory, generates the project with
+  `generateBotProject()`, and runs it on `@r1ck404/nodepod` with an xterm.js terminal.
+- `src/lib/runner/fetchBridge.ts` replaces the workers' `fetch` with a Tauri-backed one. Tauri APIs
+  are unavailable inside workers, so the worker forwards requests to the main thread over
+  `postMessage`; the main thread performs them with `@tauri-apps/plugin-http` (no webview CORS) and
+  posts the response back. It patches `window.Worker` before `Nodepod.boot()`.
+- `src/lib/runner/undiciShim.ts` overwrites `node_modules/undici/index.js` in the pod before a run.
+  `@discordjs/rest` falls back to undici's raw-socket strategy whenever `process` looks like Node,
+  and nodepod's `tls` module is a stub (`socket.setKeepAlive is not a function`). The shim keeps the
+  strategy but performs `undici.request` through the bridged global `fetch`.
+- `src/lib/runner/workerRuntime.ts` patches nodepod's `ws` polyfill for worker processes: the
+  polyfill only uses the native WebSocket when it can see `window`/`document`, which workers do not
+  have, and its error events lack `event.error` (which `@discordjs/ws` reads). Both are patched in
+  the `disflow-runtime.js` prelude before `discord.js` is imported.
+- Because the static build has no server route, `fetchBotInfo()` (`src/lib/desktop/botInfo.ts`)
+  calls Discord directly through Tauri's `fetch` in the shell and only falls back to
+  `/api/bot/info` in the browser.
+- `src-tauri/capabilities/default.json` grants the HTTP plugin access to `http(s)://*`. The runner
+  is a testing surface, not a host.
 
 ### Persistence and crypto
 
@@ -318,10 +368,12 @@ Crypto lives in `@disflow-team/utils` and is intentionally not documented in det
 | `/[id]/editor/bot/events/[event]` | Per-event graph editor with the event's node palette and saved graph. |
 | `/[id]/editor/bot/readme`      | README editor: custom Markdown with live preview; saved to `readme`. |
 | `/[id]/editor/bot/variables`   | Environment variables: encrypted values, sudo unlock, `.env` export. |
+| `/[id]/editor/bot/runner`      | Desktop only. Virtual terminal + test run for the bot (nodepod).   |
 | `/api/bot/info` (GET)          | Reads `X-Discord-Token`, checks the JWT shape/snowflake, calls Discord `/users/@me`, returns username/id/avatar. |
 
-Creating a bot (`CreateBot.svelte`): validate token via the API route → confirm identity → enter
-PIN (sudo mode) → `appManager.create(...)`, which encrypts the token.
+Creating a bot (`CreateBot.svelte`): validate token via the API route (or Discord directly through
+Tauri's `fetch` in the desktop app) → confirm identity → enter PIN (sudo mode) →
+`appManager.create(...)`, which encrypts the token.
 
 ## Node catalog
 
@@ -338,6 +390,7 @@ All concrete nodes, by category. Each category folder has an `index.ts` barrel; 
 | `Events`      | On Start (from code-gen), On Command (slash command editor) plus gateway roots for guilds, members, channels, messages, reactions, presence, voice, typing and user updates |
 | `Event Data`  | Event Value (exposes payload variables such as `guild`, `member`, `message`, `reaction`)  |
 | `Discord`     | Get Property (safe dotted property access on discord.js objects)                         |
+| `Client`      | Client ID, Client Username, Client Display Name, Client Avatar URL, Client Banner URL, Client Application ID, Client Ping, Client Uptime, Client Status, Client Guild Count, Client User Count, Client Channel Count, Client Created At, Client Ready |
 | `Messages`    | Message, Message Content, Message Author, Send Message, Reply To Message, Edit Message, Delete Message, Bulk Delete Messages, Pin Message, Unpin Message, Add Reaction, Remove Reaction, Send DM, Send File, Send Typing |
 | `Members`     | Add Role, Remove Role, Find Role, Kick Member, Ban Member                                |
 | `Channels`    | Delete Channel, Find Channel                                                             |
@@ -467,6 +520,10 @@ Verify these before relying on them; they are known incomplete areas, not requir
   used inside the right handler.
 - `SUPPORTED_EVENTS` no longer includes the non-existent discord.js events `UserAdd`/`UserRemove`.
   `Ready` maps to `ClientReady` and bulk delete maps to `MessageBulkDelete`.
+- The desktop runner is a testing surface: the pod lives in memory, dependencies are installed on
+  first run, and only `index.js` imports the Tauri fetch shim (manual shell commands keep the
+  webview's fetch). A bot that needs WebSocket/HTTP features nodepod or the webview cannot provide
+  may still fail there; export the project for a real host.
 - `Application#getCommand()` decompresses into the command object but does not return it.
 - `/bots` is the working bot list; `/` is now the landing page.
 
@@ -484,6 +541,7 @@ Verify these before relying on them; they are known incomplete areas, not requir
 | `apps/web-application/src/lib/Components/Dashboard/`              | Shared bot dashboard header and empty state          |
 | `apps/web-application/src/lib/Components/Commands/`               | Recursive command option tree editor                 |
 | `apps/web-application/src/lib/codegen/`                           | Bot project assembly and ZIP export                  |
+| `apps/web-application/src/lib/runner/`                            | Desktop runner: nodepod boot, terminal, fetch bridge |
 | `apps/web-application/src/routes/+page.svelte`                    | Landing page                                         |
 | `apps/web-application/src/routes/[id]/editor/+page.svelte`        | General bot overview page                            |
 | `apps/web-application/src/routes/[id]/editor/bot/commands/[command]/` | Per-command graph editor route                    |

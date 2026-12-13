@@ -74,6 +74,7 @@ The web application will be available at `http://localhost:5173` (default Vite p
 ## Project Structure
 
 - [`apps/web-application/`](apps/web-application/) - SvelteKit frontend application with the visual editor
+- [`apps/desktop/`](apps/desktop/) - Tauri v2 desktop shell (desktop-only build) with the bot runner
 - [`apps/docs/`](apps/docs/) - Astro Starlight documentation site (run it with `yarn docs:dev`)
 - [`packages/generator/`](packages/generator/) - Code generation module that extends litegraph.js capabilities. Please view its [README](packages/generator/README.md) if you would like to develop nodes for DisFlow or adapt the generator into your own litegraph applications
 - [`packages/utils/`](packages/utils/) - Shared utility functions and workspace management tools
@@ -83,8 +84,10 @@ The web application will be available at `http://localhost:5173` (default Vite p
 
 ### Scripts
 
-- `yarn build` - Build all packages and applications
+- `yarn build` - Build all packages and applications (desktop excluded)
 - `yarn dev` - Start development mode (builds packages and starts web app)
+- `yarn desktop:dev` - Build packages and start the Tauri desktop shell
+- `yarn desktop:build` - Build the desktop app/installer for the host platform
 - `yarn docs:dev` - Start the documentation site on port 4321
 - `yarn test` - Run tests across all workspaces
 - `yarn format-and-lint` - Run biome to check files for formatting and linting errors
