@@ -33,7 +33,9 @@ function ensurePlaceholderInputs(node: BaseNode, names: string[]) {
 	for (const name of names) {
 		if (node.inputs.some((input) => input.name === name)) continue;
 
-		node.addInput(name, FlowIOTypes.String);
+		// Placeholder values are emitted with `String(...)`, so any data type
+		// (a number such as the bot ping, a date, …) is valid.
+		node.addInput(name, FlowIOTypes.Any);
 	}
 }
 
@@ -60,13 +62,20 @@ function reconcilePresetInputs(
 		const found = byName.get(name);
 
 		if (found) {
+			const input = found.input as INodeInputSlot;
+
+			// Presets saved before placeholder sockets accepted any value are
+			// still typed as String; widen them so existing graphs can connect
+			// numbers and other values without being re-created.
+			input.type = FlowIOTypes.Any;
+
 			moved.set(found.index, next.length);
-			next.push(found.input as INodeInputSlot);
+			next.push(input);
 			byName.delete(name);
 			continue;
 		}
 
-		next.push({ name, type: FlowIOTypes.String, link: null });
+		next.push({ name, type: FlowIOTypes.Any, link: null });
 	}
 
 	const placed = new Set(names);

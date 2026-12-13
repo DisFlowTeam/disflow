@@ -64,9 +64,7 @@ export function createEmptyEmbedPreset(name: string): EmbedPresetInput {
 	};
 }
 
-export function placeholderToken(name: string) {
-	return ["{{{", name, "}}}"].join("");
-}
+export { placeholderToken } from "$lib/placeholders";
 
 export function cleanEmbedDraft(preset: EmbedPresetInput): EmbedPresetInput {
 	const author = preset.author?.name.trim()
