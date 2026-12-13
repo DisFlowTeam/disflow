@@ -1,3 +1,4 @@
+import * as ClientNodes from "../Components/Editor/Nodes/Client";
 import * as ConsoleNodes from "../Components/Editor/Nodes/Console";
 import * as ControlNodes from "../Components/Editor/Nodes/Control";
 import * as DataNodes from "../Components/Editor/Nodes/Data";
@@ -17,6 +18,7 @@ import { toObjectValues } from "./DefaultNodes";
  * so the user can't accidently 'screw up' an undefined value
  */
 export const MAIN_NODES = [
+	...toObjectValues(ClientNodes),
 	...toObjectValues(ConsoleNodes),
 	...toObjectValues(ControlNodes),
 	...toObjectValues(DataNodes),

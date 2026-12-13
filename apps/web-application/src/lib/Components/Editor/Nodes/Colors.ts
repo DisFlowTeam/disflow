@@ -16,6 +16,7 @@ export enum NodeCategoryColor {
 	TextTools = "#C97A2B",
 	Interaction = "#9e8705",
 	Discord = "#5865F2",
+	Client = "#00B8D9",
 	EventData = "#8E5ACF",
 	Messages = "#D9822B",
 	Members = "#3BA55D",

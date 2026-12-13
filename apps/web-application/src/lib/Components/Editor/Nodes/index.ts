@@ -1,4 +1,5 @@
 export * from "./Channels";
+export * from "./Client";
 export * from "./Components";
 export * from "./Console";
 export * from "./Control";

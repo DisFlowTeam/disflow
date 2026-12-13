@@ -1,3 +1,4 @@
+import * as ClientNodes from "../Components/Editor/Nodes/Client";
 import * as ComponentNodes from "../Components/Editor/Nodes/Components";
 import * as ConsoleNodes from "../Components/Editor/Nodes/Console";
 import * as ControlNodes from "../Components/Editor/Nodes/Control";
@@ -16,6 +17,7 @@ export function toObjectValues<T>(object: Record<string, T>): T[] {
 }
 
 export const DEFAULT_NODES = [
+	...toObjectValues(ClientNodes),
 	...toObjectValues(ComponentNodes),
 	...toObjectValues(ConsoleNodes),
 	...toObjectValues(ControlNodes),
