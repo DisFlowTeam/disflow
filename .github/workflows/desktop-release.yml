@@ -132,6 +132,22 @@ jobs:
           tauriScript: yarn workspace desktop tauri
           releaseId: ${{ github.event.release.id }}
           args: ${{ matrix.args }}
-          uploadWorkflowArtifacts: true
-          # No auto-updater is configured, so no latest.json CDN manifest.
-          uploadUpdaterJson: false
+          # No auto-updater is configured, so skip the latest.json CDN manifest.
+          includeUpdaterJson: false
+
+      # `@v0` has no uploadWorkflowArtifacts input (that only exists on the
+      # action's dev branch), so mirror the bundles here to get them on the run
+      # page as well as on the release. `warn` keeps this optional convenience
+      # from turning into a second failure mode.
+      - name: Upload bundles as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: disflow-desktop-${{ matrix.os }}
+          path: |
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.deb
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.rpm
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.AppImage
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.msi
+            apps/desktop/src-tauri/target/**/release/bundle/**/*-setup.exe
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.dmg
+          if-no-files-found: warn
