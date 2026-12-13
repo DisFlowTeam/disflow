@@ -1,0 +1,19 @@
+{
+	"name": "desktop",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Desktop shell for the DisFlow web application.",
+	"scripts": {
+		"dev": "tauri dev",
+		"build": "tauri build",
+		"tauri": "tauri",
+		"check": "cargo check --manifest-path src-tauri/Cargo.toml"
+	},
+	"dependencies": {
+		"@tauri-apps/api": "^2.9.0"
+	},
+	"devDependencies": {
+		"@tauri-apps/cli": "^2.9.0"
+	}
+}

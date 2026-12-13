@@ -11,6 +11,7 @@
 	import Input from "$lib/Components/ui/input/input.svelte";
 	import * as InputOTP from "$lib/Components/ui/input-otp";
 	import Label from "$lib/Components/ui/label/label.svelte";
+	import { fetchBotInfo } from "$lib/desktop/botInfo";
 
 	interface BotInfo {
 		avatar?: string;
@@ -88,19 +89,15 @@
 		message = null;
 
 		try {
-			const response = await fetch("/api/bot/info", {
-				headers: {
-					"X-Discord-Token": token.trim(),
-				},
-			});
+			const response = await fetchBotInfo(token.trim());
 
-			if (!response.ok) {
+			if (!response.ok || !response.info) {
 				message =
 					"That token could not be verified. Check it and try again.";
 				return;
 			}
 
-			const info = (await response.json()) as BotInfo;
+			const info = response.info;
 
 			if (typeof payload.id === "string" && payload.id !== info.id) {
 				message = "That token belongs to a different bot than this project.";

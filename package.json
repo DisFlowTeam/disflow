@@ -5,10 +5,12 @@
 		"name": "DisFlow Team"
 	},
 	"scripts": {
-		"build": "turbo build",
+		"build": "turbo build --filter=!desktop",
 		"test": "turbo test",
-		"dev": "turbo build --filter=!web-application --filter=!docs && yarn workspace web-application dev",
-		"build:packages": "turbo build --filter=!web-application --filter=!docs",
+		"dev": "turbo build --filter=!web-application --filter=!docs --filter=!desktop && yarn workspace web-application dev",
+		"build:packages": "turbo build --filter=!web-application --filter=!docs --filter=!desktop",
+		"desktop:dev": "yarn build:packages && yarn workspace desktop dev",
+		"desktop:build": "yarn build:packages && yarn workspace desktop build",
 		"docs:dev": "yarn workspace docs dev",
 		"docs:build": "yarn workspace docs build",
 		"docs:preview": "yarn workspace docs preview",

@@ -1,0 +1,4 @@
+# Rust build output
+src-tauri/target/
+# Tauri generates these at build time
+src-tauri/gen/schemas/

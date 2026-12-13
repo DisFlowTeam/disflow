@@ -8,12 +8,14 @@ import FileTerminal from "@lucide/svelte/icons/file-terminal";
 import FileText from "@lucide/svelte/icons/file-text";
 import House from "@lucide/svelte/icons/house";
 import MessageSquareCode from "@lucide/svelte/icons/message-square-code";
+import TerminalSquare from "@lucide/svelte/icons/terminal-square";
 import { redirect } from "@sveltejs/kit";
 import { onDestroy, onMount } from "svelte";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
 import * as DropdownMenu from "$lib/Components/ui/dropdown-menu";
 import * as Sidebar from "$lib/Components/ui/sidebar";
+import { isTauriRuntime } from "$lib/desktop/runtime";
 import { chrome } from "$lib/state/chrome.svelte";
 
 const sidebar = Sidebar.useSidebar();
@@ -27,10 +29,12 @@ onDestroy(() => {
 });
 
 let bots = $state<Application[]>([]);
+let isDesktop = $state(false);
 
 onMount(() => {
 	const db = createSingleton();
 	db.appManager.getAll().then((v) => (bots = v));
+	isDesktop = isTauriRuntime();
 });
 
 const id = page.params.id;
@@ -48,7 +52,7 @@ const generalHref = resolve("/[id]/editor", { id });
 const variablesHref = resolve("/[id]/editor/bot/variables", { id });
 const embedHref = resolve("/[id]/editor/bot/embed", { id });
 
-const sidebarItemsLogic = [
+const sidebarItemsLogic = $derived([
 	{
 		name: "Main file",
 		icon: Bot,
@@ -64,12 +68,21 @@ const sidebarItemsLogic = [
 		icon: FileTerminal,
 		href: resolve("/[id]/editor/bot/events", { id }),
 	},
+	...(isDesktop
+		? [
+				{
+					name: "Runner",
+					icon: TerminalSquare,
+					href: resolve("/[id]/editor/bot/runner", { id }),
+				},
+			]
+		: []),
 	{
 		name: "README",
 		icon: FileText,
 		href: resolve("/[id]/editor/bot/readme", { id }),
 	},
-];
+]);
 </script>
 
 <Sidebar.Root
@@ -148,6 +161,13 @@ const sidebarItemsLogic = [
 									</a>
 								{/snippet}
 							</Sidebar.MenuButton>
+							{#if item.name === "Runner"}
+								<Sidebar.MenuBadge
+									class="bg-blue-500/15 text-[10px] font-semibold uppercase tracking-wider text-blue-300"
+								>
+									Beta
+								</Sidebar.MenuBadge>
+							{/if}
 						</Sidebar.MenuItem>
 					{/each}
 				</Sidebar.Menu>

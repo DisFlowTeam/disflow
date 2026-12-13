@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "$lib/Components/ui/button";
 import Input from "$lib/Components/ui/input/input.svelte";
 import * as InputOTP from "$lib/Components/ui/input-otp";
 import Label from "$lib/Components/ui/label/label.svelte";
+import { fetchBotInfo } from "$lib/desktop/botInfo";
 import * as Dialog from "../ui/dialog";
 
 interface BotData {
@@ -70,21 +71,17 @@ async function handleCreate() {
 	if (!token) return;
 
 	loading = true;
-	const botData = await fetch("/api/bot/info", {
-		headers: {
-			"X-Discord-Token": token,
-		},
-	});
+	const botData = await fetchBotInfo(token);
 	loading = false;
 
 	tokenSaved = structuredClone($state.snapshot(token));
 
-	if (!botData.ok) {
+	if (!botData.ok || !botData.info) {
 		creationState = "error";
 		return;
 	}
 
-	data = (await botData.json()) as BotData;
+	data = botData.info;
 
 	creationState = "confirm";
 }
