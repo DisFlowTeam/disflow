@@ -13,6 +13,7 @@ import { graphHasRoot } from "$lib/codegen/graph";
 import { loadEmbedPresetNodes } from "$lib/embeds/editorNodes";
 
 const id = $derived(page.params.id ?? "");
+const focusNodeId = $derived(page.url.searchParams.get("node"));
 
 let app = $state<Application | null>(null);
 let initialLoad = $state<ReturnType<LGraph["serialize"]> | undefined>(undefined);
@@ -115,7 +116,12 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 		</div>
 	{:else}
 		<div class="min-h-0 flex-1">
-			<Editor nodes={[...MAIN_NODES, ...presetNodes]} {initialLoad} onSave={save} />
+			<Editor
+				nodes={[...MAIN_NODES, ...presetNodes]}
+				{initialLoad}
+				{focusNodeId}
+				onSave={save}
+			/>
 		</div>
 	{/if}
 </div>

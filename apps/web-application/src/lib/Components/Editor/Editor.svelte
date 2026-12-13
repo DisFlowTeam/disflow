@@ -19,11 +19,13 @@ const {
 	nodes = Object.values(Nodes),
 	root,
 	onSave,
+	focusNodeId,
 }: {
 	initialLoad?: ReturnType<LGraph["serialize"]>;
 	nodes?: NodeClass[];
 	root?: NodeClass;
 	onSave?: (data: ReturnType<LGraph["serialize"]>) => void | Promise<void>;
+	focusNodeId?: string | number | null;
 } = $props();
 
 LiteGraph.ContextMenu.prototype.addItem = function (name, value, options) {
@@ -59,6 +61,34 @@ function fitToNodes() {
 	if (!editorCanvas || !editorGraph) return;
 
 	fitView(editorCanvas, editorGraph, { ignore: isParked });
+}
+
+let highlightNodeId: number | null = null;
+let highlightUntil = 0;
+let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+
+function focusNode(c: LGraphCanvas, graph: LGraph, rawId: string | number) {
+	const id = Number(rawId);
+	if (!Number.isFinite(id)) return;
+
+	const node = graph.getNodeById(id);
+	if (!node) return;
+
+	c.centerOnNode(node);
+	c.deselectAllNodes();
+	c.selectNodes([node]);
+	c.setDirty(true, true);
+
+	highlightNodeId = node.id;
+	highlightUntil = performance.now() + 6000;
+
+	if (highlightTimer) clearTimeout(highlightTimer);
+
+	highlightTimer = setTimeout(() => {
+		highlightNodeId = null;
+		highlightUntil = 0;
+		c.setDirty(true, true);
+	}, 6000);
 }
 
 let flowColors: Record<string, string> = {};
@@ -125,6 +155,35 @@ onMount(() => {
 	editorGraph = graph;
 	editorCanvas = c;
 
+	const previousForeground = c.onDrawForeground;
+
+	c.onDrawForeground = (ctx, area) => {
+		previousForeground?.(ctx, area);
+
+		if (highlightNodeId === null || performance.now() > highlightUntil) return;
+
+		const node = graph.getNodeById(highlightNodeId);
+		if (!node) return;
+
+		const pulse = 0.45 + 0.25 * Math.sin(performance.now() / 160);
+		const margin = 6;
+		const width = node.size[0] + margin * 2;
+		const height = node.size[1] + LiteGraph.NODE_TITLE_HEIGHT + margin * 2;
+
+		ctx.save();
+		ctx.shadowColor = "rgba(248, 113, 113, 0.5)";
+		ctx.shadowBlur = 18;
+		ctx.strokeStyle = `rgba(248, 113, 113, ${pulse})`;
+		ctx.lineWidth = 2.5;
+		ctx.strokeRect(
+			node.pos[0] - margin,
+			node.pos[1] - LiteGraph.NODE_TITLE_HEIGHT - margin,
+			width,
+			height,
+		);
+		ctx.restore();
+	};
+
 	c.zoom_modify_alpha = false;
 
 	Object.assign(LGraphCanvas.link_type_colors, flowColors);
@@ -154,6 +213,9 @@ onMount(() => {
 	}
 
 	fitToNodes();
+
+	if (focusNodeId !== null && focusNodeId !== undefined && focusNodeId !== "")
+		focusNode(c, graph, focusNodeId);
 
 	const closeContextMenus = () => {
 		// `closeAllContextMenus` lives on the LiteGraph namespace at runtime, but
@@ -274,6 +336,8 @@ onMount(() => {
 		menuObserver.disconnect();
 		closeContextMenus();
 		resizeObserver.disconnect();
+		if (highlightTimer) clearTimeout(highlightTimer);
+		c.onDrawForeground = previousForeground;
 		destroyEditor(c);
 		editorGraph = undefined;
 		editorCanvas = undefined;

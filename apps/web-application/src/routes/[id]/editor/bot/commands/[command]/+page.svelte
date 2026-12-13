@@ -32,6 +32,7 @@ function safeDecode(value: string | undefined) {
 
 const id = $derived(page.params.id ?? "");
 const commandName = $derived(safeDecode(page.params.command));
+const focusNodeId = $derived(page.url.searchParams.get("node"));
 
 let app = $state<Application | null>(null);
 let command = $state<CommandSummary | null>(null);
@@ -162,6 +163,7 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 				nodes={[...COMMAND_NODES, ...presetNodes]}
 				root={OnCommand}
 				{initialLoad}
+				{focusNodeId}
 				onSave={save}
 			/>
 		</div>

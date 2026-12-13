@@ -30,6 +30,7 @@ const eventName = $derived(safeDecode(page.params.event));
 const event = $derived(
 	SUPPORTED_EVENTS.find((entry) => entry.name === eventName),
 );
+const focusNodeId = $derived(page.url.searchParams.get("node"));
 
 let app = $state<Application | null>(null);
 let initialLoad = $state<ReturnType<LGraph["serialize"]> | undefined>(undefined);
@@ -157,6 +158,7 @@ async function save(data: ReturnType<LGraph["serialize"]>) {
 				nodes={[...event.nodes, ...presetNodes]}
 				root={event.root}
 				{initialLoad}
+				{focusNodeId}
 				onSave={save}
 			/>
 		</div>
