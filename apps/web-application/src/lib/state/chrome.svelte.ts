@@ -7,5 +7,10 @@
  * the navbar and hand the freed space back to the content.
  */
 export const chrome = $state({
+	desktop: false,
 	navbarHidden: false,
 });
+
+export function isNavbarCollapsed(): boolean {
+	return chrome.desktop || chrome.navbarHidden;
+}

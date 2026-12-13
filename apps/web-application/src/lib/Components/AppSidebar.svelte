@@ -1,5 +1,6 @@
 <script lang="ts">
 import { type Application, createSingleton } from "@disflow-team/local-data";
+import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import Bot from "@lucide/svelte/icons/bot";
 import ChevronUp from "@lucide/svelte/icons/chevron-up";
 import Command from "@lucide/svelte/icons/command";
@@ -16,7 +17,7 @@ import { page } from "$app/state";
 import * as DropdownMenu from "$lib/Components/ui/dropdown-menu";
 import * as Sidebar from "$lib/Components/ui/sidebar";
 import { isTauriRuntime } from "$lib/desktop/runtime";
-import { chrome } from "$lib/state/chrome.svelte";
+import { chrome, isNavbarCollapsed } from "$lib/state/chrome.svelte";
 
 const sidebar = Sidebar.useSidebar();
 
@@ -29,12 +30,12 @@ onDestroy(() => {
 });
 
 let bots = $state<Application[]>([]);
-let isDesktop = $state(false);
+const navbarCollapsed = $derived(isNavbarCollapsed());
 
 onMount(() => {
 	const db = createSingleton();
 	db.appManager.getAll().then((v) => (bots = v));
-	isDesktop = isTauriRuntime();
+	chrome.desktop = isTauriRuntime();
 });
 
 const id = page.params.id;
@@ -68,7 +69,7 @@ const sidebarItemsLogic = $derived([
 		icon: FileTerminal,
 		href: resolve("/[id]/editor/bot/events", { id }),
 	},
-	...(isDesktop
+	...(chrome.desktop
 		? [
 				{
 					name: "Runner",
@@ -86,12 +87,31 @@ const sidebarItemsLogic = $derived([
 </script>
 
 <Sidebar.Root
-	class={chrome.navbarHidden
+	class={navbarCollapsed
 		? "top-0 h-screen"
 		: "top-14 h-[calc(100vh-3.5rem)]"}
 	collapsible="icon"
 >
 	<Sidebar.Content>
+		<Sidebar.Group>
+			<Sidebar.GroupContent>
+				<Sidebar.Menu>
+					<Sidebar.MenuItem>
+						<Sidebar.MenuButton
+							size="sm"
+							class="text-muted-foreground hover:text-foreground"
+						>
+							{#snippet child({ props: _props })}
+								<a href={resolve("/bots")} {..._props}>
+									<ArrowLeft />
+									Return to bots
+								</a>
+							{/snippet}
+						</Sidebar.MenuButton>
+					</Sidebar.MenuItem>
+				</Sidebar.Menu>
+			</Sidebar.GroupContent>
+		</Sidebar.Group>
 		<Sidebar.Group>
 			<Sidebar.GroupContent>
 				<div
