@@ -1,6 +1,8 @@
 import { LGraph, LGraphCanvas, LiteGraph } from "litegraph.js";
+import { installNodeTitleFit } from "./nodeTitle";
 import { type FrameLimitOptions, limitFrameRate } from "./renderLoop";
 import { applyCanvasTheme, applyLiteGraphTheme } from "./theme";
+import { installWidgetLayout } from "./widgetLayout";
 
 export type LGraphCanvasOptions = ConstructorParameters<typeof LGraphCanvas>[2];
 
@@ -47,6 +49,10 @@ export function createEditor(
 ) {
 	// Global constants must be set before the canvas reads them.
 	applyLiteGraphTheme();
+
+	// Text widgets are replaced by a wrapping layout before any node is built.
+	installWidgetLayout();
+	installNodeTitleFit();
 
 	// Drop any editor that is still around (e.g. a remount without cleanup).
 	destroyEditor();

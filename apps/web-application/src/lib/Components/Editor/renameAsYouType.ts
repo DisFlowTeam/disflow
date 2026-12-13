@@ -28,11 +28,12 @@ function optionsOf(widget: IWidget | null): SanitisedWidgetOptions | null {
 
 function widgetUnderPos(node: WidgetNode, pos: Vector2) {
 	const y = pos[1] - node.pos[1];
-	const height = LiteGraph.NODE_WIDGET_HEIGHT;
 
 	for (const widget of node.widgets ?? []) {
 		if (!optionsOf(widget)) continue;
 
+		const height =
+			widget.computeSize?.(node.size[0])?.[1] ?? LiteGraph.NODE_WIDGET_HEIGHT;
 		const top = widget.last_y ?? 0;
 		if (y >= top && y <= top + height) return widget;
 	}

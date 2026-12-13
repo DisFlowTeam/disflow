@@ -16,6 +16,9 @@ const DOT_GRID = `data:image/svg+xml;utf8,${encodeURIComponent(
 		"<circle cx='1' cy='1' r='1' fill='#26282e'/></svg>",
 )}`;
 
+export const EDITOR_FONT_FAMILY =
+	'"Inter Variable", Inter, system-ui, sans-serif';
+
 const PALETTE = {
 	background: "#0e0f12",
 	surface: "#16181c",
@@ -72,8 +75,7 @@ export function applyCanvasTheme(canvas: LGraphCanvas) {
 	canvas.render_connections_border = false;
 	canvas.connections_width = 2;
 	canvas.links_render_mode = LiteGraph.SPLINE_LINK;
-	canvas.inner_text_font =
-		'normal 13px "Inter Variable", Inter, system-ui, sans-serif';
+	canvas.inner_text_font = `normal ${LiteGraph.NODE_TEXT_SIZE}px ${EDITOR_FONT_FAMILY}`;
 	canvas.background_image = DOT_GRID;
 
 	// clear the cache and set background
