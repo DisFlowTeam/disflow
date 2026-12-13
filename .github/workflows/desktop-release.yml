@@ -1,0 +1,115 @@
+name: Desktop Release
+
+# Only runs when a GitHub release is published. The workflow attaches the
+# installers it builds to the release that triggered it, so publishing a
+# release is the single "ship it" action.
+on:
+  release:
+    types: [published]
+
+# tauri-action uploads the bundles as assets on the triggering release.
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  # Corepack downloads the pinned yarn@4.12.0 without asking for confirmation.
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      # One platform failing should not discard the packages that did build.
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x64
+            os: ubuntu-22.04
+            rust-targets: ""
+            args: ""
+          - label: Windows x64
+            os: windows-latest
+            rust-targets: ""
+            args: ""
+          # Universal binary so the same .dmg runs on Intel and Apple Silicon.
+          - label: macOS universal
+            os: macos-latest
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out the released tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+
+      # The repo pins yarn@4.12.0 through the root packageManager field.
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # The app imports the workspace packages from their built dist/ output.
+      - name: Build workspace packages
+        run: yarn build:packages
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      # Tauri v2 prerequisites for Debian/Ubuntu. Ubuntu 22.04 is used on
+      # purpose: it links against the oldest glibc we support.
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libxdo-dev \
+            patchelf \
+            libfuse2
+
+      # `tauri build` runs the configured beforeBuildCommand, which produces the
+      # static SPA build (DISFLOW_DESKTOP=1) that the shell loads.
+      #
+      # The builds are unsigned: users will see SmartScreen/Gatekeeper warnings.
+      # To sign, add the Tauri signing secrets and pass TAURI_SIGNING_PRIVATE_KEY,
+      # APPLE_CERTIFICATE / APPLE_ID and the matching env vars here.
+      - name: Build bundles and attach to the release
+        uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: apps/desktop
+          tauriScript: yarn workspace desktop tauri
+          releaseId: ${{ github.event.release.id }}
+          args: ${{ matrix.args }}
+          uploadWorkflowArtifacts: true
+          # No auto-updater is configured, so no latest.json CDN manifest.
+          uploadUpdaterJson: false
