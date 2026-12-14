@@ -12,4 +12,6 @@ export * from "./TextEndsWith";
 export * from "./TextIncludes";
 export * from "./TextLength";
 export * from "./TextStartsWith";
+export * from "./ToLowerCase";
+export * from "./ToUpperCase";
 export * from "./TrimText";
